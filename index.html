@@ -263,7 +263,7 @@
     }
     .btn-search:hover { opacity: 0.95; }
     .btn-search:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-fav {
+    .btn-fav, .btn-alarm {
       background: var(--orange-soft);
       color: var(--orange);
       border: 1.5px solid #fed7aa;
@@ -274,6 +274,8 @@
       cursor: pointer;
     }
     .btn-fav:hover { background: #ffedd5; }
+    .btn-alarm { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
+    .btn-alarm:hover { background: #dbeafe; }
 
     /* Havayolu Seçici (İlk Girişte Hepsi Seçili) */
     .airline-panel { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
@@ -449,6 +451,10 @@
       .grid-form { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 600px) {
+      .actions-row .btn-group { width: 100%; }
+      #quotaLeft { width: 100%; }
+      .btn-fav, .btn-alarm { flex: 1; white-space: nowrap; }
+      .actions-row .btn-search { width: 100%; }
       .fav-chip { padding: 5px 8px; gap: 4px; }
       #favList { gap: 6px !important; }
       .grid-form .wide { grid-column: 1 / -1; }
@@ -495,7 +501,7 @@
         <span id="alarmBadge" class="fav-count">0 / 1 Alarm</span>
       </div>
       <div id="alarmCard" class="alarm-card"></div>
-      <span id="alarmEmpty" class="fav-empty">Henüz alarm yok. Yukarıdaki bir favorinin 🔔 düğmesine dokunarak kurabilirsin.</span>
+      <span id="alarmEmpty" class="fav-empty">Henüz alarm yok. Kalkış ve varışı seçip 🔔 Alarm kur'a dokun.</span>
     </div>
     </div>
 
@@ -560,6 +566,7 @@
         <div class="btn-group">
           <small id="quotaLeft" style="align-self:center;color:var(--muted);font-size:0.74rem;"></small><!-- TEST: yayına geçince loadQuota ile birlikte sil -->
           <button class="btn-fav" onclick="addFavorite()">⭐ Fav Ekle</button>
+          <button class="btn-alarm" onclick="alarmFromForm()">🔔 Alarm kur</button>
           <button id="searchBtn" class="btn-search" onclick="runSearch()">Uçuş Ara</button>
         </div>
       </div>
@@ -692,7 +699,7 @@
       "Bağlantı sorunu": "Connection problem",
       "⭐ Favori rotalarım": "⭐ My favourite routes",
       "🔔 Fiyat alarmım": "🔔 My price alert",
-      "Henüz alarm yok. Yukarıdaki bir favorinin 🔔 düğmesine dokunarak kurabilirsin.": "No alert yet. Tap 🔔 on a favourite above to set one.",
+      "Henüz alarm yok. Kalkış ve varışı seçip 🔔 Alarm kur'a dokun.": "No alert yet. Pick a route and tap 🔔 Set alert.",
       "{0} / {1} Favori": "{0} / {1} Favourites",
       "{0} / 1 Alarm": "{0} / 1 Alert",
       "Nereden": "From",
@@ -770,6 +777,7 @@
       "Alarm silindi.": "Alert deleted.",
       "{0} fiyat alarmı kapanmış. Favorideki 🔔 ile yeniden kurabilirsin.": "Your {0} price alert is off. Set it again with 🔔 on the favourite.",
       "Kalkış, varış ve tarihi gir.": "Enter origin, destination and date.",
+      "Kalkış ve varışı seç.": "Choose origin and destination.",
       "Kalkış ve varış aynı olamaz.": "Origin and destination cannot be the same.",
       "Geçmiş bir tarih seçtin.": "That date is in the past.",
       "Dönüş tarihi gidişten önce olamaz.": "The return date cannot be before departure.",
@@ -1083,10 +1091,23 @@
           </span>`).join("");
       renderAlarmCard(alarm);
     }
-    function addFavorite() {
+    // Arama kutularında seçili rota; eksik veya hatalıysa nedenini söyler
+    function formTrip() {
       const origin = readAirport("origin"), dest = origin && readAirport("dest");
-      if (!origin || !dest) return;
-      const favs = getFavs(), trip = roundTrip ? { origin, dest, rt: true, stay } : { origin, dest };
+      if (!origin || !dest) {
+        if (!$("origin").value.trim() || !$("dest").value.trim()) showToast(t("Kalkış ve varışı seç."));
+        return null;
+      }
+      if (origin === dest) { showToast(t("Kalkış ve varış aynı olamaz.")); return null; }
+      return roundTrip ? { origin, dest, rt: true, stay } : { origin, dest };
+    }
+    function alarmFromForm() {
+      const trip = formTrip();
+      if (trip) openAlarm(trip);
+    }
+    function addFavorite() {
+      const favs = getFavs(), trip = formTrip();
+      if (!trip) return;
       if (favs.some(f => sameTrip(f, trip))) return showToast(t("Bu rota zaten favorilerinde ekli."));
       if (favs.length >= MAX_FAVS) return showToast(t("En fazla {0} favori rota eklenebilir. Önce birini ✕ ile kaldır.", MAX_FAVS));
       saveFavs([...favs, trip]);
