@@ -328,6 +328,8 @@
     .top5-airline { font-size: 0.9rem; font-weight: 700; }
     .top5-date { font-size: 0.78rem; color: var(--muted); }
     .top5-price { font-size: 1.2rem; font-weight: 800; color: var(--accent); }
+    .since-alert { display: block; font-size: 0.78rem; font-weight: 700; line-height: 1.35; margin: 4px 0; color: var(--accent); }
+    .since-alert.up { color: var(--orange); }
     .link-second { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-top: 6px; }
     .top5-link { font-size: 0.75rem; font-weight: 700; color: var(--primary); text-decoration: none; }
 
@@ -764,6 +766,8 @@
       "En İyi 5 Uçuş (Fiyata Göre)": "Top 5 Flights (by Price)",
       "Havayolu": "Airline",
       "Pegasus'ta aç ↗": "Open on Pegasus ↗",
+      "Bildirimden sonra fiyat değişti: {0} → {1}": "Price changed since the alert: {0} → {1}",
+      "Bildirimden sonra fiyat daha da düştü: {0} → {1}": "Price dropped further since the alert: {0} → {1}",
       "Google'da aç ↗": "Open on Google ↗",
       "Direkt": "Direct",
       "{0} Aktarma": "{0} stop(s)",
@@ -1563,6 +1567,7 @@
               <span class="top5-rank">#${i + 1}</span>
               <span class="top5-airline">${dateText(d, trip)}</span>
               <span class="top5-price">${money(d.price, d.currency)}</span>
+              ${i === 0 ? sinceAlertHtml(d.price, trip, start) : ""}
               <span class="top5-link">${t("Uçuşları gör")}</span>
             </button>`).join("")}</div>
         </div>`}
@@ -1574,6 +1579,15 @@
         </div>`;
       $("calendarBox").style.display = "block";
       return true;
+    }
+    // Bildirimden gelen kişiye, en ucuz fiyat bildirimdekinden farklıysa fiyatın altında söylenir
+    let alerted = null; // { trip, days, date, price }
+    function sinceAlertHtml(price, trip, start) {
+      if (!alerted || !sameTrip(alerted.trip, trip) || alerted.days !== currentSpan || alerted.date !== start) return "";
+      const now = Math.round(price);
+      if (now === alerted.price) return "";
+      const text = now > alerted.price ? "Bildirimden sonra fiyat değişti: {0} → {1}" : "Bildirimden sonra fiyat daha da düştü: {0} → {1}";
+      return `<span class="since-alert ${now > alerted.price ? "up" : ""}">${t(text, money(alerted.price), money(now))}</span>`;
     }
     // Seçilen tarihlerin toplamı ve daha ucuz tarih varsa farkı
     function pairHtml(rows, trip, start) {
@@ -1700,7 +1714,7 @@
     loadShowcase();
     loadQuota(); // TEST
 
-    // Bildirimden açılınca alarmın rotasını göster: ?rota=SAW-SZF&gun=90, gidiş-dönüşte &kal=3
+    // Bildirimden açılınca alarmın rotasını göster: ?rota=SAW-SZF&gun=90, gidiş-dönüşte &kal=3, bildirilen fiyat &fiyat=1899
     const link = new URLSearchParams(location.search);
     const linkRoute = /^([A-Z]{3})-([A-Z]{3})$/.exec(link.get("rota") || "");
     if (linkRoute) {
@@ -1709,6 +1723,8 @@
       const kal = /^\d{1,3}$/.test(link.get("kal") || "") ? Number(link.get("kal")) : null;
       setSource("bildirim", { origin: linkRoute[1], dest: linkRoute[2] });
       fillForm({ origin: linkRoute[1], dest: linkRoute[2], rt: kal !== null, stay: kal }, days);
+      const told = Number(link.get("fiyat"));
+      if (told > 0) alerted = { trip: { origin: linkRoute[1], dest: linkRoute[2], rt: roundTrip, stay }, days, date: $("date").value, price: told };
       runSearch();
     }
   </script>
