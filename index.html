@@ -638,7 +638,7 @@
   <script>
     const WORKER_URL = "https://rotaavcisi.rotaavcisitr.workers.dev";
     const MAX_FAVS = 5;   // alarm ise cihaz başına 1 tane
-    const CACHE_MS = 15 * 60 * 1000; // aynı arama 15 dakika içinde yinelenmez
+    const CACHE_MS = 60 * 60 * 1000; // aynı arama 1 saat içinde yinelenmez (test aşaması; asıl süre 15 dakikaydı, worker.js FRESH_MS ile aynı olmalı)
     const DEFAULT_AIRLINES = ["AJet", "Pegasus", "Turkish Airlines", "SunExpress"];
     const AIRPORTS = {
       COV: "Adana Mersin Çukurova", ADF: "Adıyaman", AJI: "Ağrı", MZH: "Amasya Merzifon", ESB: "Ankara Esenboğa",
@@ -875,6 +875,8 @@
     // ---- Tarih ----
     const pad = n => String(n).padStart(2, "0");
     const toIso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    // Gün Türkiye saatine göre: sunucu da öyle sayar, yurt dışında gece yarısı farkı hata verdirmesin
+    const todayIso = () => new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
     function parseIso(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
     function addDays(s, n) { const d = parseIso(s); d.setDate(d.getDate() + n); return toIso(d); }
     function niceDate(s) {
@@ -932,7 +934,7 @@
     const cheapestOf = rows => rows.reduce((min, d) => !min || d.price < min.price ? d : min, null);
     // Sunucu hep 180 gün tarar; istek mümkünse bugünden başlatılır ki her seçim aynı fiyatı göstersin
     function calendarParams(x, start, days) {
-      const today = toIso(new Date());
+      const today = todayIso();
       const date = addDays(start, Math.min(days, 90) - 1) <= addDays(today, 178) ? today : start;
       return { mode: "calendar", origin: x.origin, dest: x.dest, date, days: 180, ...(x.rt ? { rt: 1 } : {}) };
     }
@@ -1116,13 +1118,13 @@
     }
     function refreshAlarm() {
       const alarm = getAlarm();
-      fillForm(alarm, alarm.days, toIso(new Date()));
+      fillForm(alarm, alarm.days, todayIso());
       runSearch();
       $("output").scrollIntoView({ behavior: "smooth", block: "center" });
     }
     // Alarmın rotası arandıysa karttaki son fiyat da yenilenir
     function noteAlarmPrice(origin, dest, json) {
-      const alarm = getAlarm(), today = toIso(new Date());
+      const alarm = getAlarm(), today = todayIso();
       if (!alarm || alarm.origin !== origin || alarm.dest !== dest || json.date !== today || json.stale || (alarm.rt && !json.back)) return;
       if (alarm.lastCheck && alarm.lastCheck >= json.fetchedAt) return;
       const best = cheapestOf(tripRows(json, alarm, today, alarm.days));
@@ -1156,7 +1158,7 @@
       $("alarmBox").showModal();
 
       const update = change => { Object.assign(draft, change); if (alarmDraft === draft) renderAlarmNow(); };
-      callApi(calendarParams(trip, toIso(new Date()), 90))
+      callApi(calendarParams(trip, todayIso(), 90))
         .then(json => { noteAlarmPrice(trip.origin, trip.dest, json); update({ json }); })
         .catch(err => update({ error: err.message }));
       // Anahtar önceden alınır ki düğmeye basınca izin penceresi beklemeden açılsın
@@ -1165,7 +1167,7 @@
 
     const readLimit = () => Number($("alarmLimit").value.replace(/[.,]\d{1,2}$/, "").replace(/\D/g, "")); // 1.200, 1,200 ve 1.200,50 yazılabilir
     function draftBest() {
-      return alarmDraft.json && cheapestOf(tripRows(alarmDraft.json, alarmDraft.trip, toIso(new Date()), Number($("alarmDays").value)));
+      return alarmDraft.json && cheapestOf(tripRows(alarmDraft.json, alarmDraft.trip, todayIso(), Number($("alarmDays").value)));
     }
     function setEvery(every) {
       alarmDraft.every = every;
@@ -1385,7 +1387,7 @@
       const b = e.target.closest("button[data-route]");
       if (!b) return;
       const [origin, dest] = b.dataset.route.split("-");
-      fillForm({ origin, dest }, 90, toIso(new Date()));
+      fillForm({ origin, dest }, 90, todayIso());
       runSearch();
       $("output").scrollIntoView({ behavior: "smooth", block: "center" });
     });
@@ -1412,7 +1414,7 @@
         return;
       }
       if (origin === dest) return showToast(t("Kalkış ve varış aynı olamaz."));
-      if (date < toIso(new Date())) return showToast(t("Geçmiş bir tarih seçtin."));
+      if (date < todayIso()) return showToast(t("Geçmiş bir tarih seçtin."));
       $("origin").value = airportText(origin);
       $("dest").value = airportText(dest);
 
@@ -1640,8 +1642,8 @@
     translatePage();
     setupAirport("origin");
     setupAirport("dest");
-    $("date").min = toIso(new Date());
-    fillForm({ origin: "SAW", dest: "SZF" }, 3, toIso(new Date()));
+    $("date").min = todayIso();
+    fillForm({ origin: "SAW", dest: "SZF" }, 3, todayIso());
     renderFavs();
     renderAirlineChips();
     syncAlarm();
