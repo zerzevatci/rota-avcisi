@@ -465,6 +465,7 @@
       <div class="head-right">
         <span id="apiBadge" class="badge-live idle">● Hazır</span>
         <button id="langBtn" class="btn-lang" onclick="switchLang()">English</button>
+        <a id="adminLink" class="btn-lang" target="_blank" rel="noreferrer" style="display:none;text-decoration:none;">⚙️ Yönetim</a>
       </div>
     </header>
 
@@ -654,6 +655,7 @@
     // ---- Dil: Türkçe metin anahtardır, İngilizcesi burada durur ----
     const EN = {
       "Rota Avcısı TR — Canlı Uçuş & Fiyat Takip": "Rota Avcısı TR — Flight Prices & Alerts",
+      "⚙️ Yönetim": "⚙️ Admin",
       "● Hazır": "● Ready",
       "Bağlandı": "Connected",
       "Bağlantı sorunu": "Connection problem",
@@ -1332,6 +1334,20 @@
       } catch {}
     }
 
+    // ---- Yönetim sekmesi: yönetim sayfasındaki düğmeyle açılan cihazda görünür; anahtar yalnızca o cihazda durur ----
+    function showAdminLink() {
+      const fromPage = /^#yonetim=([a-f0-9]{32}|kapat)$/.exec(location.hash);
+      if (fromPage) history.replaceState(null, "", location.pathname + location.search);
+      try {
+        if (fromPage && fromPage[1] === "kapat") localStorage.removeItem("ra_yonetim");
+        else if (fromPage) localStorage.setItem("ra_yonetim", fromPage[1]);
+        const key = localStorage.getItem("ra_yonetim");
+        if (!key) return;
+        $("adminLink").href = `${WORKER_URL}/?mode=yonetim&anahtar=${encodeURIComponent(key)}`;
+        $("adminLink").style.display = "";
+      } catch {}
+    }
+
     // ---- Vitrin: başkalarının aramalarında görülen fiyatlar, yeni arama harcamaz ----
     let showcase = null;
     async function loadShowcase() {
@@ -1629,6 +1645,7 @@
     renderFavs();
     renderAirlineChips();
     syncAlarm();
+    showAdminLink();
     loadShowcase();
     loadQuota(); // TEST
 
