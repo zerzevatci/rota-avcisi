@@ -109,6 +109,27 @@
       padding: 5px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
     }
     .price-note { font-size: 0.78rem; color: var(--muted); margin-bottom: 12px; }
+    .price-note.old {
+      color: var(--orange); background: var(--orange-soft); border: 1px solid #fed7aa;
+      border-radius: 12px; padding: 10px 14px; font-size: 0.86rem; font-weight: 700;
+    }
+    .trend { border: 1px solid var(--border); background: #f8fafc; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.84rem; }
+    .trend b { display: block; font-size: 0.98rem; }
+    .trend.good { background: var(--accent-soft); border-color: #a7f3d0; } .trend.good b { color: var(--accent); }
+    .trend.bad { background: var(--danger-soft); border-color: #fecaca; } .trend.bad b { color: var(--danger); }
+    .show-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .show-head .section-title { margin: 0; }
+    .show-head select { background: #f8fafc; border: 1px solid var(--border); padding: 6px 10px; border-radius: 9px; font-weight: 600; color: var(--text); max-width: 100%; }
+    .show-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .show-grid + .show-head { margin-top: 18px; }
+    .show-card {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      font-family: inherit; color: var(--text); text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+    }
+    .show-card:hover { border-color: var(--primary); }
+    .show-card span { font-size: 0.84rem; font-weight: 700; }
+    .show-card b { font-size: 1.05rem; font-weight: 800; color: var(--accent); }
+    .show-card small { font-size: 0.72rem; color: var(--muted); }
     .fav-empty { font-size: 0.82rem; color: var(--muted); }
 
     /* Uyarı Mesajı */
@@ -484,11 +505,11 @@
 
     <datalist id="airports"></datalist>
 
+    <div id="priceNote" class="price-note" style="display:none;"></div>
+
     <!-- Fiyat takvimi -->
     <div id="calendarBox" style="display:none;"></div>
     <div id="dayTitle" class="section-title" style="display:none;"></div>
-
-    <div id="priceNote" class="price-note" style="display:none;">ℹ️ Fiyatlar anlık olarak değişebilir. Kesin fiyatı bilet sitesinde kontrol et.</div>
 
     <!-- Filtreler -->
     <div id="filtersBar" class="filters-bar" style="display:none;">
@@ -513,6 +534,9 @@
     <div id="output" class="flight-list">
       <div class="status">Arama yapmak için Uçuş Ara butonuna dokun veya yukarıdan bir favori rota seç.</div>
     </div>
+
+    <!-- Ucuz ve çok aranan rotalar -->
+    <div id="showcase" class="panel" style="margin-top:18px;display:none;"></div>
   </div>
 
   <!-- Fiyat alarmı penceresi -->
@@ -538,6 +562,16 @@
       <button id="alarmSave" class="btn-search" onclick="saveAlarm()">Alarmı Kur</button>
       <button id="alarmDelete" class="btn-plain del" onclick="deleteAlarm()">Alarmı Sil</button>
       <button class="btn-plain" onclick="$('alarmBox').close()">Vazgeç</button>
+    </div>
+  </dialog>
+
+  <!-- İkinci alarm kurmak isteyene -->
+  <dialog id="moveBox" class="alarm-box" aria-labelledby="moveTitle">
+    <h2 id="moveTitle">Şimdilik 1 alarm kurabilirsin</h2>
+    <p id="moveText" style="margin:10px 0 16px;"></p>
+    <div class="alarm-actions">
+      <button id="moveBtn" class="btn-search">Alarmı bu rotaya taşı</button>
+      <button class="btn-plain" onclick="$('moveBox').close()">Vazgeç</button>
     </div>
   </dialog>
 
@@ -596,7 +630,18 @@
       "Önümüzdeki {0} günde fiyat bulunamadı.": "No prices found for the next {0} days.",
       "{0} uçuşu, {1} görüldü": "flight on {0}, seen {1}",
       "Fiyat şu an zaten limitinin içinde. İlk taramada bildirim gelir.": "The price is already within your limit. You will be notified at the first check.",
-      "{0} alarmı silinir, yerine bu kurulur.": "This replaces your {0} alert.",
+      "Kurunca {0} alarmın bu rotaya taşınır.": "Your {0} alert will move to this route.",
+      "Şimdilik 1 alarm kurabilirsin": "You can set 1 alert for now",
+      "Alarmın şu an {0} rotasında. İstersen onu bu rotaya taşıyabilirsin. Yakında alarm sayısı artacak.": "Your alert is on {0}. You can move it to this route if you like. More alerts are coming soon.",
+      "Alarmı bu rotaya taşı": "Move alert to this route",
+      "{0} gün önce": "{0} days ago",
+      "⚠️ Şu an yeni arama yapılamadı. Bunlar {0} alınan son fiyatlar, bilet sitesinde farklı çıkabilir.": "⚠️ A new search isn't possible right now. These are the last prices, from {0}. The booking site may show different ones.",
+      "👍 İyi fiyat: olağandan %{0} ucuz": "👍 Good price: {0}% below usual", "Şu an pahalı: olağandan %{0} yüksek": "Expensive now: {0}% above usual", "Olağan fiyat": "Usual price",
+      "Önümüzdeki 90 günün en ucuzu {0}. Kayıtlı son {1} günde olağan en ucuz fiyat {2} idi.": "The cheapest fare in the next 90 days is {0}. Over the last {1} recorded days it was usually {2}.",
+      "Bu fiyat iyi mi?": "Is this a good price?",
+      "Bu rotanın fiyat geçmişi birikiyor ({0} / {1} gün). Dolunca fiyatın ucuz mu pahalı mı olduğunu burada göstereceğiz.": "We are still collecting this route's price history ({0} / {1} days). Once ready, we'll show here whether the price is low or high.",
+      "Nereye ucuza giderim?": "Where can I go for less?", "En çok aranan rotalar": "Most searched routes", "Her yerden": "From anywhere", "{0} kalkışlı": "From {0}",
+      "Son 24 saatteki aramalarda görülen fiyatlar. Güncel fiyat için rotaya dokun.": "Prices seen in searches over the last 24 hours. Tap a route for the current price.", "Fiyatları gör": "See prices",
       "Bir limit fiyat gir.": "Enter a price limit.",
       "Bildirim izni verilmedi. Tarayıcının site ayarlarından bildirimlere izin ver.": "Notifications are not allowed. Allow them in your browser's site settings.",
       "Alarm kuruluyor...": "Setting the alert...", "Alarm kuruldu. Telefonuna onay bildirimi gönderildi.": "Alert is on. A confirmation notification was sent to your phone.",
@@ -697,6 +742,7 @@
     function ago(iso) {
       const min = Math.round((Date.now() - Date.parse(iso)) / 60000);
       if (!(min >= 1)) return t("az önce");
+      if (min >= 2880) return t("{0} gün önce", Math.round(min / 1440));
       return min < 60 ? t("{0} dakika önce", min) : t("{0} saat önce", Math.round(min / 60));
     }
     const money = (p, cur) => p > 0 ? `${Math.round(p).toLocaleString(LOCALE)} ${!cur || cur === "TRY" ? "TL" : cur}` : "—";
@@ -807,11 +853,16 @@
       return reg ? reg.pushManager.getSubscription() : null;
     }
 
-    function openAlarm(origin, dest) {
+    function openAlarm(origin, dest, move) {
       if (isIos && !pushReady)
         return showToast(t("iPhone'da bildirim için: Safari'de Paylaş > Ana Ekrana Ekle de, sonra uygulamayı ana ekrandan açıp alarmı kur."), true);
       if (!pushReady) return showToast(t("Bu tarayıcı bildirim desteklemiyor. Chrome ile açmayı dene."));
       const old = getAlarm(), same = sameRoute(old, { origin, dest });
+      if (old && !same && !move) {
+        $("moveText").textContent = t("Alarmın şu an {0} rotasında. İstersen onu bu rotaya taşıyabilirsin. Yakında alarm sayısı artacak.", `${old.origin} → ${old.dest}`);
+        $("moveBtn").onclick = () => { $("moveBox").close(); openAlarm(origin, dest, true); };
+        return $("moveBox").showModal();
+      }
       const draft = alarmDraft = { origin, dest, data: null };
       $("alarmRoute").textContent = t("{0}, tek yön", `${airportText(origin)} → ${airportText(dest)}`);
       $("alarmDays").value = same ? old.days : 90;
@@ -849,7 +900,7 @@
       else box.innerHTML = `<small>${t("Şu anki en ucuz fiyat")}</small><b>${money(best.price, best.currency)}</b><small>${t("{0} uçuşu, {1} görüldü", niceDate(best.date), ago(alarmDraft.fetchedAt))}</small>`;
 
       if (best && limit >= best.price) alarmMsg(t("Fiyat şu an zaten limitinin içinde. İlk taramada bildirim gelir."));
-      else if (old && !sameRoute(old, alarmDraft)) alarmMsg(t("{0} alarmı silinir, yerine bu kurulur.", `${old.origin} → ${old.dest}`));
+      else if (old && !sameRoute(old, alarmDraft)) alarmMsg(t("Kurunca {0} alarmın bu rotaya taşınır.", `${old.origin} → ${old.dest}`));
       else alarmMsg("");
     }
 
@@ -976,6 +1027,68 @@
     const status = (html, bad) => `<div class="status"${bad ? ' style="color:var(--danger)"' : ""}>${html}</div>`;
     const loading = text => status(`<span class="spinner"></span> ${esc(text)}`);
 
+    function showPriceNote({ stale, fetchedAt }) {
+      $("priceNote").classList.toggle("old", !!stale);
+      $("priceNote").textContent = stale
+        ? t("⚠️ Şu an yeni arama yapılamadı. Bunlar {0} alınan son fiyatlar, bilet sitesinde farklı çıkabilir.", ago(fetchedAt))
+        : t("ℹ️ Fiyatlar anlık olarak değişebilir. Kesin fiyatı bilet sitesinde kontrol et.");
+      $("priceNote").style.display = "block";
+    }
+
+    // ---- Vitrin: başkalarının aramalarında görülen fiyatlar, yeni arama harcamaz ----
+    let showcase = null;
+    async function loadShowcase() {
+      try {
+        showcase = await alarmApi("vitrin");
+        renderShowcase("");
+      } catch {} // vitrin olmadan da arama çalışır
+    }
+    function renderShowcase(from) {
+      const { ucuz = [], populer = [] } = showcase;
+      if (!ucuz.length && !populer.length) return;
+      const card = x => `
+        <button class="show-card" data-route="${esc(x.origin)}-${esc(x.dest)}">
+          <span>${esc(airportText(x.origin))} → ${esc(airportText(x.dest))}</span>
+          ${x.price ? `<b>${money(x.price)}</b><small>${niceDate(x.date)}, ${t("(fiyatlar {0} görüldü)", ago(x.fetchedAt)).slice(1, -1)}</small>` : `<small>${t("Fiyatları gör")}</small>`}
+        </button>`;
+      const origins = uniq(ucuz.map(x => x.origin));
+      const cheap = !ucuz.length ? "" : `
+        <div class="show-head">
+          <div class="section-title">${t("Nereye ucuza giderim?")}</div>
+          ${origins.length < 2 ? "" : `<select id="showFrom" aria-label="${t("Nereden")}" onchange="renderShowcase(this.value)">
+            <option value="">${t("Her yerden")}</option>
+            ${origins.map(o => `<option value="${esc(o)}" ${o === from ? "selected" : ""}>${esc(t("{0} kalkışlı", airportText(o)))}</option>`).join("")}
+          </select>`}
+        </div>
+        <div class="price-note">${t("Son 24 saatteki aramalarda görülen fiyatlar. Güncel fiyat için rotaya dokun.")}</div>
+        <div class="show-grid">${ucuz.filter(x => !from || x.origin === from).slice(0, 6).map(card).join("")}</div>`;
+      const popular = !populer.length ? "" : `
+        <div class="show-head"><div class="section-title">${t("En çok aranan rotalar")}</div></div>
+        <div class="show-grid">${populer.map(card).join("")}</div>`;
+      $("showcase").innerHTML = cheap + popular;
+      $("showcase").style.display = "block";
+    }
+    $("showcase").addEventListener("click", e => {
+      const b = e.target.closest("button[data-route]");
+      if (!b) return;
+      const [origin, dest] = b.dataset.route.split("-");
+      $("origin").value = airportText(origin);
+      $("dest").value = airportText(dest);
+      $("date").value = toIso(new Date());
+      setSpan(90);
+      runSearch();
+      $("output").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    function trendHtml(trend) {
+      if (!trend) return "";
+      if (trend.need) return `<div class="trend"><b>${t("Bu fiyat iyi mi?")}</b>${t("Bu rotanın fiyat geçmişi birikiyor ({0} / {1} gün). Dolunca fiyatın ucuz mu pahalı mı olduğunu burada göstereceğiz.", trend.days, trend.need)}</div>`;
+      const c = trend.change;
+      const [cls, title] = c <= -10 ? ["good", t("👍 İyi fiyat: olağandan %{0} ucuz", -c)]
+        : c >= 10 ? ["bad", t("Şu an pahalı: olağandan %{0} yüksek", c)] : ["", t("Olağan fiyat")];
+      return `<div class="trend ${cls}"><b>${title}</b>${t("Önümüzdeki 90 günün en ucuzu {0}. Kayıtlı son {1} günde olağan en ucuz fiyat {2} idi.", money(trend.price), trend.days, money(trend.typical))}</div>`;
+    }
+
     function clearFlights() {
       allFlights = [];
       ["filtersBar", "top5Container", "dayTitle", "priceNote"].forEach(id => { $(id).style.display = "none"; });
@@ -1011,9 +1124,9 @@
           $("output").innerHTML = status(t("Bu rota ve tarihlerde fiyat bulunamadı."));
           return;
         }
-        calendar = { origin, dest, start: date, span, data: json.data, fetchedAt: json.fetchedAt };
+        calendar = { origin, dest, start: date, span, data: json.data, fetchedAt: json.fetchedAt, trend: json.trend };
         renderCalendar();
-        $("priceNote").style.display = "block";
+        showPriceNote(json);
         $("output").innerHTML = status(t("Uçuş saatlerini görmek için takvimden bir güne dokun."));
       } catch (err) {
         if (no === searchNo) $("output").innerHTML = status(esc(err.message), true);
@@ -1040,7 +1153,7 @@
           $("output").innerHTML = status(t("Bu gün için uçuş bulunamadı."));
           return;
         }
-        $("priceNote").style.display = "block";
+        showPriceNote(json);
         $("filtersBar").style.display = "flex";
         renderResults();
       } catch (err) {
@@ -1063,7 +1176,7 @@
     });
 
     function renderCalendar() {
-      const { data, start, span, origin, dest, fetchedAt } = calendar;
+      const { data, start, span, origin, dest, fetchedAt, trend } = calendar;
       const byDate = new Map(data.map(d => [d.date, d]));
       const cheapest = [...data].sort((a, b) => a.price - b.price || a.date.localeCompare(b.date)).slice(0, 5);
       const bestDates = new Set(cheapest.map(d => d.date));
@@ -1090,7 +1203,7 @@
           }).join("")}</div></div>`;
       }).join("");
 
-      $("calendarBox").innerHTML = `
+      $("calendarBox").innerHTML = trendHtml(trend) + `
         <div class="top5-section">
           <div class="section-title">${t("En ucuz 5 gün")}</div>
           <div class="top5-grid">${cheapest.map((d, i) => `
@@ -1185,6 +1298,7 @@
     renderFavs();
     renderAirlineChips();
     syncAlarm();
+    loadShowcase();
 
     // Bildirimden açılınca alarmın rotasını göster: ?rota=SAW-SZF&gun=90
     const link = new URLSearchParams(location.search);
