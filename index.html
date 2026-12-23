@@ -328,6 +328,7 @@
     .top5-airline { font-size: 0.9rem; font-weight: 700; }
     .top5-date { font-size: 0.78rem; color: var(--muted); }
     .top5-price { font-size: 1.2rem; font-weight: 800; color: var(--accent); }
+    .link-second { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-top: 6px; }
     .top5-link { font-size: 0.75rem; font-weight: 700; color: var(--primary); text-decoration: none; }
 
     /* Uçuş Kartları */
@@ -639,6 +640,11 @@
     const WORKER_URL = "https://rotaavcisi.rotaavcisitr.workers.dev";
     const MAX_FAVS = 5;   // alarm ise cihaz başına 1 tane
     const CACHE_MS = 60 * 60 * 1000; // aynı arama 1 saat içinde yinelenmez (test aşaması; asıl süre 15 dakikaydı, worker.js FRESH_MS ile aynı olmalı)
+    // Rota ve tarih dolu olarak havayolunun kendi sitesinde açılan bağlantılar (yalnızca denenip çalışanlar).
+    // Listede olmayan havayolu Google'da açılır. Anlaşma yapılınca ortaklık kodu buraya eklenir.
+    const AIRLINE_SITES = {
+      "Pegasus": ["Pegasus'ta aç ↗", f => `https://web.flypgs.com/booking?language=${LANG}&adultCount=1&departurePort=${f.origin}&arrivalPort=${f.dest}&currency=TRY&dateOption=1&departureDate=${f.date}${f.back ? `&returnDate=${f.back}` : ""}`],
+    };
     const DEFAULT_AIRLINES = ["AJet", "Pegasus", "Turkish Airlines", "SunExpress"];
     const AIRPORTS = {
       COV: "Adana Mersin Çukurova", ADF: "Adıyaman", AJI: "Ağrı", MZH: "Amasya Merzifon", ESB: "Ankara Esenboğa",
@@ -757,7 +763,8 @@
       "Seçili filtrelere uygun uçuş yok.": "No flights match your filters.",
       "En İyi 5 Uçuş (Fiyata Göre)": "Top 5 Flights (by Price)",
       "Havayolu": "Airline",
-      "Bilete Git ↗": "Book ↗",
+      "Pegasus'ta aç ↗": "Open on Pegasus ↗",
+      "Google'da aç ↗": "Open on Google ↗",
       "Direkt": "Direct",
       "{0} Aktarma": "{0} stop(s)",
       "{0} dk": "{0} min",
@@ -1063,6 +1070,7 @@
       saveFavs(favs);
     }
     function useFav(i) {
+      setSource("favori", getFavs()[i]);
       clearResults();
       fillForm(getFavs()[i]);
       showToast(t("Rota seçildi. Taramak için Uçuş Ara'ya bas."), true);
@@ -1118,6 +1126,7 @@
     }
     function refreshAlarm() {
       const alarm = getAlarm();
+      setSource("alarm", alarm);
       fillForm(alarm, alarm.days, todayIso());
       runSearch();
       $("output").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1361,8 +1370,8 @@
     function renderShowcase(from) {
       const { ucuz = [], populer = [] } = showcase;
       if (!ucuz.length && !populer.length) return;
-      const card = x => `
-        <button class="show-card" data-route="${esc(x.origin)}-${esc(x.dest)}">
+      const card = from => x => `
+        <button class="show-card" data-from="${from}" data-route="${esc(x.origin)}-${esc(x.dest)}">
           <span><strong>${esc(airportText(x.dest))}</strong><small>${t("Kalkış: {0}", esc(airportText(x.origin)))}</small></span>
           <span>${x.price ? `<b>${money(x.price)}</b><small>${t("Gidiş: {0}", niceDate(x.date))}</small>` : `<small class="go">${t("Fiyatları gör")}</small>`}</span>
         </button>`;
@@ -1376,10 +1385,10 @@
           </select>`}
         </div>
         <div class="price-note">${t("Son 24 saatteki aramalarda görülen fiyatlar. Güncel fiyat için rotaya dokun.")}</div>
-        <div class="show-grid">${ucuz.filter(x => !from || x.origin === from).slice(0, 6).map(card).join("")}</div>`;
+        <div class="show-grid">${ucuz.filter(x => !from || x.origin === from).slice(0, 6).map(card("ucuz")).join("")}</div>`;
       const popular = !populer.length ? "" : `
         <div class="show-head"><div class="section-title">🔥 ${t("En çok aranan rotalar")}</div></div>
-        <div class="show-grid">${populer.map(card).join("")}</div>`;
+        <div class="show-grid">${populer.map(card("populer")).join("")}</div>`;
       $("showcase").innerHTML = cheap + popular;
       $("showcase").style.display = "block";
     }
@@ -1387,6 +1396,7 @@
       const b = e.target.closest("button[data-route]");
       if (!b) return;
       const [origin, dest] = b.dataset.route.split("-");
+      setSource(b.dataset.from, { origin, dest });
       fillForm({ origin, dest }, 90, todayIso());
       runSearch();
       $("output").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1430,6 +1440,8 @@
         noteAlarmPrice(origin, dest, json);
         calendar = { origin, dest, json };
         refreshTable();
+        const best = cheapestOf(tripRows(json, trip, date, currentSpan));
+        sendStat("arama", { origin, dest, date: best ? best.date : date, price: best ? best.price : 0, rt: roundTrip, source: sourceOf(origin, dest) });
       } catch (err) {
         if (no === searchNo) $("output").innerHTML = status(esc(err.message), true);
       } finally {
@@ -1591,7 +1603,13 @@
         return;
       }
 
-      const link = (f, cls, text) => safeUrl(f.googleFlightsUrl) ? `<a class="${cls}" href="${safeUrl(f.googleFlightsUrl)}" target="_blank" rel="noopener">${text}</a>` : "";
+      const link = (f, cls) => {
+        const site = AIRLINE_SITES[f.airline], google = safeUrl(f.googleFlightsUrl), i = allFlights.indexOf(f);
+        const a = (url, where, text, c) => `<a class="${c}" href="${esc(url)}" data-click="${i}" data-site="${where}" target="_blank" rel="noopener">${text}</a>`;
+        const isOut = calendar && f.origin === calendar.origin;
+        return (site ? a(site[1]({ origin: f.origin, dest: f.destination, date: f.departureDate, back: roundTrip && isOut ? addDays(f.departureDate, stay) : "" }), "havayolu", t(site[0]), cls) : "")
+          + (google ? a(google, "google", t("Google'da aç ↗"), site ? "link-second" : cls) : "");
+      };
       $("top5Container").style.display = "block";
       $("top5Container").innerHTML = `
         <div class="top5-section">
@@ -1602,7 +1620,7 @@
               <div class="top5-airline">${esc(f.airline || t("Havayolu"))}</div>
               <div class="top5-date">${niceDate(f.departureDate)} • ${formatTime(f.departAt)}</div>
               <div class="top5-price">${money(f.price, f.currency)}</div>
-              ${link(f, "top5-link", t("Bilete Git ↗"))}
+              ${link(f, "top5-link")}
             </div>`).join("")}</div>
         </div>`;
 
@@ -1632,11 +1650,41 @@
             </div>
             <div class="price-box">
               <div class="price-val">${money(f.price, f.currency)}</div>
-              ${link(f, "btn-book", "Google Flights ↗")}
+              ${link(f, "btn-book")}
             </div>
           </div>`;
       }).join("");
     }
+
+    // ---- İstatistik: ziyaret, arama ve bilet tıklaması sayılır; kişiyi tanıtan bilgi gönderilmez ----
+    let cameFrom = { source: "arama", route: "" };
+    const setSource = (source, trip) => { cameFrom = { source, route: [trip.origin, trip.dest].sort().join() }; };
+    function sendStat(type, data) {
+      let own = false; // yönetim sekmesi açık cihazlar ayrı sayılır
+      try { own = !!localStorage.getItem("ra_yonetim"); } catch {}
+      try {
+        navigator.sendBeacon(`${WORKER_URL}/?mode=olay`, JSON.stringify({ type, ...data, own, phone: matchMedia("(pointer: coarse)").matches, lang: LANG }));
+      } catch {} // sayılamasa da site çalışır
+    }
+    const sourceOf = (origin, dest) => cameFrom.route === [origin, dest].sort().join() ? cameFrom.source : "arama";
+    // Günde bir kez; ayın ilk gelişi ayrıca işaretlenir. Cihazda yalnızca son geliş günü durur.
+    function countVisit() {
+      try {
+        const last = localStorage.getItem("ra_ziyaret") || "", today = todayIso();
+        if (last === today) return;
+        localStorage.setItem("ra_ziyaret", today);
+        sendStat("ziyaret", { first: last.slice(0, 7) !== today.slice(0, 7) });
+      } catch {}
+    }
+    function countClick(e) {
+      const a = e.target.closest("a[data-click]"), f = a && allFlights[a.dataset.click];
+      if (!f || (e.type === "auxclick" && e.button !== 1)) return;
+      sendStat("tikla", {
+        origin: f.origin, dest: f.destination, airline: f.airline, date: f.departureDate, price: f.price,
+        site: a.dataset.site, rt: roundTrip, source: sourceOf(f.origin, f.destination),
+      });
+    }
+    ["top5Container", "output"].forEach(id => ["click", "auxclick"].forEach(type => $(id).addEventListener(type, countClick)));
 
     // ---- Başlangıç ----
     translatePage();
@@ -1648,6 +1696,7 @@
     renderAirlineChips();
     syncAlarm();
     showAdminLink();
+    countVisit();
     loadShowcase();
     loadQuota(); // TEST
 
@@ -1658,6 +1707,7 @@
       history.replaceState(null, "", location.pathname);
       const days = [30, 60, 90, 180].includes(Number(link.get("gun"))) ? Number(link.get("gun")) : 90;
       const kal = /^\d{1,3}$/.test(link.get("kal") || "") ? Number(link.get("kal")) : null;
+      setSource("bildirim", { origin: linkRoute[1], dest: linkRoute[2] });
       fillForm({ origin: linkRoute[1], dest: linkRoute[2], rt: kal !== null, stay: kal }, days);
       runSearch();
     }
