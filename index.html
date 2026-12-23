@@ -3,20 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rota Avcısı TR v4 — Canlı Uçuş Arama</title>
+  <title>Rota Avcısı TR — Canlı Uçuş & Fiyat Takip</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-hover: #263349;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --accent: #10b981;
-      --warn: #f59e0b;
-      --danger: #ef4444;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #059669;
+      --accent-soft: #ecfdf5;
+      --orange: #ea580c;
+      --orange-soft: #fff7ed;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -25,229 +29,322 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 20px;
+      padding: 16px;
     }
 
-    .container { max-width: 1080px; margin: 0 auto; }
+    .container { max-width: 1120px; margin: 0 auto; }
 
+    /* Header */
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 24px;
       flex-wrap: wrap;
       gap: 12px;
+      margin-bottom: 18px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; box-shadow: 0 4px 12px rgba(37,99,235,0.28);
+    }
+    .brand h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 0.78rem; color: var(--muted); }
     .badge-live {
-      background: rgba(16, 185, 129, 0.15);
+      background: var(--accent-soft);
       color: var(--accent);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      padding: 4px 10px;
+      border: 1px solid #a7f3d0;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: 0.78rem;
+      font-weight: 700;
     }
 
-    .panel {
-      background: var(--card);
+    /* Favori Bar */
+    .fav-bar {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+    .fav-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .fav-title { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .fav-count {
+      font-size: 0.75rem; font-weight: 700; color: var(--orange);
+      background: var(--orange-soft); border: 1px solid #fed7aa;
+      padding: 3px 9px; border-radius: 999px;
+    }
+    .fav-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--primary-soft); color: var(--primary);
+      border: 1px solid #bfdbfe; padding: 5px 11px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: 0.15s;
+    }
+    .fav-chip:hover { background: #dbeafe; }
+    .fav-del { color: var(--muted); font-size: 0.9rem; margin-left: 2px; cursor: pointer; }
+    .fav-del:hover { color: var(--danger); }
+    .fav-empty { font-size: 0.82rem; color: var(--muted); }
+
+    /* Uyarı Mesajı */
+    .toast {
+      display: none;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
     }
 
+    /* Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    /* 30 / 60 / 90 Açık Seçim Barı */
+    .span-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .span-btn {
+      flex: 1;
+      min-width: 125px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: center;
+    }
+    .span-btn:hover { border-color: #93c5fd; background: var(--primary-soft); }
+    .span-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.25);
+    }
+
+    /* Form Grid */
     .grid-form {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
       align-items: end;
     }
-
     .field label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
+      font-weight: 700;
       color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 600;
+      margin-bottom: 5px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
     .field input, .field select {
       width: 100%;
-      background: #0f172a;
-      border: 1px solid var(--border);
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
       color: var(--text);
       padding: 10px 12px;
       border-radius: 10px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
+      font-weight: 600;
       outline: none;
       transition: border-color 0.2s;
     }
-    .field input:focus, .field select:focus { border-color: var(--primary); }
+    .field input:focus, .field select:focus { border-color: var(--primary); background: #fff; }
 
-    .mode-tabs {
+    .actions-row {
       display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin-top: 14px;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
     }
-    .mode-tab {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .mode-tab.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
+    .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
     .btn-search {
-      background: var(--primary);
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
       color: #fff;
       border: none;
-      padding: 11px 20px;
-      border-radius: 10px;
+      padding: 11px 24px;
+      border-radius: 11px;
       font-size: 0.95rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s;
-      width: 100%;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.25);
     }
-    .btn-search:hover { background: var(--primary-hover); }
+    .btn-search:hover { opacity: 0.95; }
     .btn-search:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .filters-bar {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
+    .btn-fav {
+      background: var(--orange-soft);
+      color: var(--orange);
+      border: 1.5px solid #fed7aa;
+      padding: 10px 16px;
+      border-radius: 11px;
       font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .filters-group { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-    .filters-bar select, .filters-bar input[type="checkbox"] { cursor: pointer; }
+    .btn-fav:hover { background: #ffedd5; }
+
+    /* Havayolu Seçici (İlk Girişte Hepsi Seçili) */
+    .airline-panel { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
+    .airline-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; flex-wrap: wrap; gap: 8px;
+    }
+    .airline-header span { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .mini-link {
+      background: none; border: none; color: var(--primary);
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; margin-left: 8px;
+    }
+    .airline-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .airline-check {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #f8fafc; border: 1.5px solid var(--border);
+      padding: 6px 12px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 600; cursor: pointer; user-select: none;
+    }
+    .airline-check input { accent-color: var(--primary); cursor: pointer; }
+    .airline-check.checked { background: var(--primary-soft); border-color: #93c5fd; color: var(--primary); }
+
+    /* Filtre Bar */
+    .filters-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px; font-size: 0.88rem;
+    }
     .filters-bar select {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 9px; font-weight: 600; color: var(--text);
     }
 
-    .status {
-      text-align: center;
-      padding: 28px;
-      color: var(--muted);
-      font-size: 0.95rem;
+    /* Top 5 Kutusu */
+    .top5-section {
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
     }
-    .spinner {
-      display: inline-block;
-      width: 22px;
-      height: 22px;
-      border: 3px solid rgba(255,255,255,0.2);
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      vertical-align: middle;
-      margin-right: 8px;
+    .section-title {
+      font-size: 1rem; font-weight: 800; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px; color: #1e3a8a;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    .top5-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    .top5-card {
+      background: #fff; border: 1px solid #dbeafe; border-radius: 12px;
+      padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+      box-shadow: 0 2px 8px rgba(37,99,235,0.06);
+    }
+    .top5-rank { font-size: 0.7rem; font-weight: 800; color: var(--primary); text-transform: uppercase; }
+    .top5-airline { font-size: 0.9rem; font-weight: 700; }
+    .top5-date { font-size: 0.78rem; color: var(--muted); }
+    .top5-price { font-size: 1.2rem; font-weight: 800; color: var(--accent); }
+    .top5-link { font-size: 0.75rem; font-weight: 700; color: var(--primary); text-decoration: none; }
 
-    .flight-list { display: flex; flex-direction: column; gap: 12px; }
-
+    /* Uçuş Kartları */
+    .flight-list { display: flex; flex-direction: column; gap: 10px; }
     .flight-card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px 20px;
+      padding: 15px 18px;
       display: grid;
       grid-template-columns: 1.4fr 2fr 1fr;
-      gap: 16px;
+      gap: 14px;
       align-items: center;
-      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.03);
     }
-    .flight-card:hover {
-      background: var(--card-hover);
-      border-color: #475569;
-      transform: translateY(-1px);
-    }
+    .flight-card:hover { border-color: #93c5fd; }
+    .airline-name { font-weight: 800; font-size: 0.98rem; }
+    .flight-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .badges { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+    .badge { font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 6px; text-transform: uppercase; }
+    .badge-cheapest { background: var(--accent-soft); color: var(--accent); }
+    .badge-fastest { background: var(--primary-soft); color: var(--primary); }
+    .badge-direct { background: var(--orange-soft); color: var(--orange); }
 
-    .airline-info { display: flex; flex-direction: column; gap: 4px; }
-    .airline-name { font-weight: 700; font-size: 1rem; }
-    .flight-meta { font-size: 0.8rem; color: var(--muted); }
-    .badges { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
-    .badge {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 6px;
-      text-transform: uppercase;
-    }
-    .badge-cheapest { background: rgba(16,185,129,0.2); color: #34d399; }
-    .badge-fastest { background: rgba(59,130,246,0.2); color: #60a5fa; }
-    .badge-direct { background: rgba(245,158,11,0.18); color: #fbbf24; }
-
-    .route-times {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      text-align: center;
-    }
-    .time-block .time { font-size: 1.25rem; font-weight: 700; }
-    .time-block .code { font-size: 0.8rem; color: var(--muted); }
-    .duration-line { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .duration-text { font-size: 0.78rem; color: var(--muted); }
-    .line {
-      width: 100%;
-      height: 2px;
-      background: var(--border);
-      position: relative;
-    }
-    .line::after {
-      content: "✈";
-      position: absolute;
-      top: -10px;
-      right: -4px;
-      font-size: 0.85rem;
-      color: var(--primary);
-    }
+    .route-times { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: center; }
+    .time { font-size: 1.2rem; font-weight: 800; }
+    .code { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .duration-line { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .duration-text { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    .line { width: 100%; height: 2px; background: #cbd5e1; position: relative; }
+    .line::after { content: "✈"; position: absolute; top: -10px; right: -4px; font-size: 0.85rem; color: var(--primary); }
 
     .price-box { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-    .price-val { font-size: 1.35rem; font-weight: 800; color: var(--accent); }
+    .price-val { font-size: 1.32rem; font-weight: 800; color: var(--accent); }
     .btn-book {
-      display: inline-block;
-      background: rgba(59, 130, 246, 0.15);
-      color: #60a5fa;
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      transition: all 0.2s;
+      background: var(--primary-soft); color: var(--primary);
+      border: 1px solid #bfdbfe; text-decoration: none;
+      padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;
     }
     .btn-book:hover { background: var(--primary); color: #fff; }
 
-    .note-box {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 10px;
+    .status {
+      text-align: center; padding: 32px; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
     }
+    .spinner {
+      display: inline-block; width: 20px; height: 20px;
+      border: 3px solid #cbd5e1; border-top-color: var(--primary);
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+      vertical-align: middle; margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Fiyat takvimi */
+    .toast.info { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
+    .badge-live.idle { background: #f1f5f9; color: var(--muted); border-color: var(--border); }
+    .badge-live.err { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .field input:disabled { opacity: 0.5; cursor: not-allowed; }
+    .cal-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 18px; box-shadow: var(--shadow); }
+    .cal-info { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.76rem; color: var(--muted); font-weight: 600; margin-bottom: 14px; }
+    .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 5px; vertical-align: -1px; }
+    .months { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+    .month h3 { font-size: 0.95rem; margin-bottom: 8px; }
+    .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .dow { text-align: center; font-size: 0.7rem; font-weight: 700; color: var(--muted); }
+    .day {
+      border: 1.5px solid transparent; border-radius: 8px; min-height: 48px; padding: 4px 1px;
+      font-family: inherit; color: var(--text); background: #f8fafc; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .day b { font-size: 0.72rem; font-weight: 600; color: #475569; }
+    .day span { font-size: 0.74rem; font-weight: 800; }
+    .day.none { cursor: default; }
+    .day.none b { color: #94a3b8; }
+    .c-low { background: #a7f3d0; }
+    .c-mid { background: #fef3c7; }
+    .c-high { background: #fecaca; }
+    .day.best { border-color: var(--accent); }
+    .day.sel { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+    button.top5-card { font-family: inherit; text-align: left; color: var(--text); cursor: pointer; }
+    button.top5-card:hover { border-color: var(--primary); }
 
     @media (max-width: 720px) {
-      .flight-card { grid-template-columns: 1fr; text-align: left; }
+      .cal-panel { padding: 12px 10px; }
+      .top5-grid { grid-template-columns: 1fr 1fr; }
+      .flight-card { grid-template-columns: 1fr; }
       .price-box { align-items: flex-start; text-align: left; }
     }
   </style>
@@ -256,275 +353,499 @@
   <div class="container">
     <header>
       <div class="brand">
-        <h1>✈️ Rota Avcısı TR v4</h1>
-        <span class="badge-live">● Canlı API Bağlı</span>
+        <div class="brand-icon">✈</div>
+        <div>
+          <h1>Rota Avcısı TR</h1>
+          <p>30 / 60 / 90 günün her birinin en ucuz fiyatı</p>
+        </div>
       </div>
-      <div style="font-size: 0.8rem; color: var(--muted);">
-        Köprü: <code>rotaavcisi.rotaavcisitr.workers.dev</code>
-      </div>
+      <span id="apiBadge" class="badge-live idle">● Hazır</span>
     </header>
 
+    <!-- Favori Rotalar (Maks. 3 Ücretsiz) -->
+    <div class="fav-bar">
+      <div class="fav-left">
+        <span class="fav-title">⭐ Favoriler:</span>
+        <div id="favList" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"></div>
+      </div>
+      <span id="favLimitBadge" class="fav-count">0 / 3 Ücretsiz</span>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- Arama Paneli -->
     <div class="panel">
-      <div class="mode-tabs">
-        <button class="mode-tab active" data-mode="single" onclick="setMode('single')">Tek Gün Canlı Arama</button>
-        <button class="mode-tab" data-mode="range" onclick="setMode('range')">Esnek Tarih Aralığı (30 / 60 / 90 Gün)</button>
+      <!-- 30 / 60 / 90 Seçme Barı -->
+      <div class="span-bar">
+        <button class="span-btn" data-span="0" onclick="setSpan(0)">Tek Gün Canlı</button>
+        <button class="span-btn" data-span="30" onclick="setSpan(30)">30 Gün Takvim</button>
+        <button class="span-btn" data-span="60" onclick="setSpan(60)">60 Gün Takvim</button>
+        <button class="span-btn active" data-span="90" onclick="setSpan(90)">90 Gün Takvim</button>
       </div>
 
       <div class="grid-form">
         <div class="field">
-          <label for="origin">Nereden (IATA)</label>
-          <input id="origin" type="text" list="airports" value="SAW" maxlength="3" />
+          <label for="origin">Nereden</label>
+          <input id="origin" type="text" list="airports" placeholder="Şehir veya kod" autocomplete="off" onfocus="this.select()" />
         </div>
-
         <div class="field">
-          <label for="dest">Nereye (IATA)</label>
-          <input id="dest" type="text" list="airports" value="SZF" maxlength="3" />
+          <label for="dest">Nereye</label>
+          <input id="dest" type="text" list="airports" placeholder="Şehir veya kod" autocomplete="off" onfocus="this.select()" />
         </div>
-
         <div class="field">
           <label for="date">Başlangıç / Gidiş Tarihi</label>
-          <input id="date" type="date" value="2027-01-15" />
+          <input id="date" type="date" />
         </div>
-
-        <div class="field" id="rangeField" style="display:none;">
-          <label for="daysSpan">Aralık Süresi</label>
-          <select id="daysSpan">
-            <option value="30">Önümüzdeki 30 Gün (örnekleme)</option>
-            <option value="60">Önümüzdeki 60 Gün (örnekleme)</option>
-            <option value="90">Önümüzdeki 90 Gün (örnekleme)</option>
-          </select>
-        </div>
-
         <div class="field">
-          <label for="returnDate">Dönüş (Opsiyonel)</label>
+          <label for="returnDate">Dönüş (Yalnızca Tek Gün)</label>
           <input id="returnDate" type="date" />
         </div>
+      </div>
 
-        <div class="field">
+      <!-- Havayolu Seçici (İlk Girişte Hepsi Seçili) -->
+      <div class="airline-panel">
+        <div class="airline-header">
+          <span>Havayolu Filtresi (gün seçilince uygulanır)</span>
+          <div>
+            <button class="mini-link" onclick="toggleAllAirlines(true)">Tümünü Seç</button>
+            <button class="mini-link" onclick="toggleAllAirlines(false)">Temizle</button>
+          </div>
+        </div>
+        <div class="airline-chips" id="airlineChips"></div>
+      </div>
+
+      <div class="actions-row">
+        <div style="font-size:0.78rem;color:var(--muted);" id="modeHint"></div>
+        <div class="btn-group">
+          <button class="btn-fav" onclick="addFavorite()">⭐ Fav Ekle</button>
           <button id="searchBtn" class="btn-search" onclick="runSearch()">Uçuş Ara</button>
         </div>
       </div>
-
-      <div class="note-box" id="modeNote">
-        İpucu: Tek gün araması 6 saat önbelleklenir. Aynı sorguyu tekrar yaptığında kota harcamadan anında açılır.
-      </div>
     </div>
 
-    <datalist id="airports">
-      <option value="IST">İstanbul Havalimanı</option>
-      <option value="SAW">Sabiha Gökçen (İstanbul)</option>
-      <option value="SZF">Samsun Çarşamba</option>
-      <option value="ESB">Ankara Esenboğa</option>
-      <option value="ADB">İzmir Adnan Menderes</option>
-      <option value="AYT">Antalya</option>
-      <option value="TZX">Trabzon</option>
-      <option value="GZT">Gaziantep</option>
-      <option value="ADA">Adana</option>
-      <option value="DLM">Dalaman</option>
-      <option value="BJV">Bodrum Milas</option>
-    </datalist>
+    <datalist id="airports"></datalist>
 
+    <!-- Fiyat takvimi -->
+    <div id="calendarBox" style="display:none;"></div>
+    <div id="dayTitle" class="section-title" style="display:none;"></div>
+
+    <!-- Filtreler -->
     <div id="filtersBar" class="filters-bar" style="display:none;">
-      <div class="filters-group">
-        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-          <input type="checkbox" id="directOnly" onchange="renderFlights()" />
-          Sadece Direkt Uçuşlar
-        </label>
-        <select id="airlineFilter" onchange="renderFlights()">
-          <option value="ALL">Tüm Havayolları</option>
-        </select>
-      </div>
-      <div class="filters-group">
-        <span id="resultCount" style="color: var(--muted);"></span>
-        <select id="sortBy" onchange="renderFlights()">
-          <option value="price">Fiyata Göre (En Ucuz)</option>
-          <option value="duration">Süreye Göre (En Hızlı)</option>
-          <option value="time">Kalkış Saatinde (En Erken)</option>
+      <label style="display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;">
+        <input type="checkbox" id="directOnly" onchange="renderResults()" />
+        Sadece Direkt Uçuşlar
+      </label>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span id="resultCount" style="color:var(--muted);font-weight:600;"></span>
+        <select id="sortBy" onchange="renderResults()">
+          <option value="price">En Ucuz</option>
+          <option value="duration">En Hızlı</option>
+          <option value="time">Kalkış Saatinde (Erken)</option>
         </select>
       </div>
     </div>
 
+    <!-- Top 5 Bölümü -->
+    <div id="top5Container" style="display:none;"></div>
+
+    <!-- Ana Liste -->
     <div id="output" class="flight-list">
-      <div class="status">Arama yapmak için yukarıdaki <strong>Uçuş Ara</strong> butonuna tıklayın.</div>
+      <div class="status">Arama yapmak için <strong>Uçuş Ara</strong> butonuna tıklayın veya yukarıdan bir favori rota seçin.</div>
     </div>
   </div>
 
   <script>
     const WORKER_URL = "https://rotaavcisi.rotaavcisitr.workers.dev";
-    let currentMode = "single";
+    const MAX_FREE_FAVS = 3;
+    const CACHE_MS = 6 * 60 * 60 * 1000;
+    const DEFAULT_AIRLINES = ["AJet", "Pegasus", "Turkish Airlines", "SunExpress"];
+    const AIRPORTS = {
+      COV: "Adana Mersin Çukurova", ADF: "Adıyaman", AJI: "Ağrı", MZH: "Amasya Merzifon", ESB: "Ankara Esenboğa",
+      AYT: "Antalya", GZP: "Antalya Gazipaşa Alanya", EDO: "Balıkesir Koca Seyit", BAL: "Batman", BGG: "Bingöl",
+      BJV: "Bodrum Milas", CKZ: "Çanakkale", DLM: "Dalaman", DNZ: "Denizli Çardak", DIY: "Diyarbakır",
+      EZS: "Elazığ", ERC: "Erzincan", ERZ: "Erzurum", GZT: "Gaziantep", YKO: "Hakkâri Yüksekova", HTY: "Hatay",
+      IGD: "Iğdır", ISE: "Isparta", IST: "İstanbul Havalimanı", SAW: "İstanbul Sabiha Gökçen",
+      ADB: "İzmir Adnan Menderes", KCM: "Kahramanmaraş", KSY: "Kars", KFS: "Kastamonu", ASR: "Kayseri",
+      KYA: "Konya", KZR: "Kütahya Zafer", MLX: "Malatya", MQM: "Mardin", MSR: "Muş", NAV: "Nevşehir Kapadokya",
+      OGU: "Ordu Giresun", RZV: "Rize Artvin", SZF: "Samsun Çarşamba", SXZ: "Siirt", NOP: "Sinop", VAS: "Sivas",
+      GNY: "Şanlıurfa GAP", NKT: "Şırnak", TEQ: "Tekirdağ Çorlu", TJK: "Tokat", TZX: "Trabzon", USQ: "Uşak",
+      VAN: "Van Ferit Melen",
+    };
+    const MONTHS = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+    const DAYS = ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+    const safeUrl = u => /^https:\/\//.test(u || "") ? esc(u) : "";
+    const uniq = list => [...new Set(list)];
+
+    let hiddenAirlines = new Set();
+    let currentSpan = 90;
     let allFlights = [];
+    let calendar = null;   // { origin, dest, start, span, data, fetchedAt }
+    let selectedDay = "";
+    let searchNo = 0;      // geç gelen eski cevabı yok saymak için
 
-    function setMode(mode) {
-      currentMode = mode;
-      document.querySelectorAll(".mode-tab").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.mode === mode);
-      });
-      document.getElementById("rangeField").style.display = mode === "range" ? "block" : "none";
-      document.getElementById("modeNote").textContent = mode === "range"
-        ? "Esnek Aralık Modu: API kotasını korumak için seçtiğin aralıktan haftalık örnekleme noktaları (en ucuz günleri yakalamak için) taranır."
-        : "İpucu: Tek gün araması 6 saat önbelleklenir. Aynı sorguyu tekrar yaptığında kota harcamadan anında açılır.";
+    let toastTimer;
+    function showToast(msg, info) {
+      const el = $("toast");
+      el.classList.toggle("info", !!info);
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = "none"; }, 5000);
+    }
+    function setBadge(state, text) {
+      $("apiBadge").className = "badge-live " + state;
+      $("apiBadge").textContent = "● " + text;
     }
 
-    function formatTime(iso) {
-      if (!iso) return "--:--";
-      const parts = iso.split("T");
-      return parts[1] ? parts[1].slice(0, 5) : iso;
+    // ---- Tarih ----
+    const pad = n => String(n).padStart(2, "0");
+    const toIso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    function parseIso(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+    function addDays(s, n) { const d = parseIso(s); d.setDate(d.getDate() + n); return toIso(d); }
+    function niceDate(s) {
+      if (!s) return "";
+      const d = parseIso(s);
+      return `${d.getDate()} ${MONTHS[d.getMonth()]} ${DAYS[(d.getDay() + 6) % 7]}`;
+    }
+    function formatTime(iso) { const m = /[T ](\d{2}:\d{2})/.exec(iso || ""); return m ? m[1] : "--:--"; }
+    function ago(iso) {
+      const min = Math.round((Date.now() - Date.parse(iso)) / 60000);
+      if (!(min >= 1)) return "az önce";
+      return min < 60 ? `${min} dakika önce` : `${Math.round(min / 60)} saat önce`;
+    }
+    const money = (p, cur) => p > 0 ? `${Math.round(p).toLocaleString("tr-TR")} ${!cur || cur === "TRY" ? "TL" : cur}` : "—";
+
+    // ---- Havalimanı: şehir adı veya kod ----
+    const norm = s => s.toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    const airportText = code => AIRPORTS[code] ? `${AIRPORTS[code]} (${code})` : code;
+    function readAirport(id) {
+      const raw = $(id).value.trim();
+      const inParens = /\(([A-Za-z]{3})\)\s*$/.exec(raw);
+      if (inParens) return inParens[1].toUpperCase();
+      const text = norm(raw);
+      if (!text) return "";
+      const code = text.toUpperCase();
+      if (AIRPORTS[code]) return code;
+      const hits = Object.keys(AIRPORTS).filter(k => norm(AIRPORTS[k]).split(" ").some((_, i, w) => w.slice(i).join(" ").startsWith(text)));
+      if (hits.length === 1) return hits[0];
+      if (hits.length > 1) {
+        showToast(`"${raw}" için birden fazla havalimanı var: ${hits.map(airportText).join(", ")}. Listeden seç.`);
+        return "";
+      }
+      if (/^[A-Z]{3}$/.test(code)) return code; // listede olmayan (ör. yurt dışı) kod
+      showToast(`"${raw}" havalimanı bulunamadı.`);
+      return "";
     }
 
-    function addDays(dateStr, days) {
-      const d = new Date(dateStr + "T00:00:00");
-      d.setDate(d.getDate() + days);
-      return d.toISOString().slice(0, 10);
+    // ---- Favoriler ----
+    function getFavs() {
+      const first = [{ origin: "SAW", dest: "SZF" }, { origin: "SAW", dest: "ADF" }];
+      try {
+        const v = JSON.parse(localStorage.getItem("ra_favs"));
+        return Array.isArray(v) ? v.filter(f => /^[A-Z]{3}$/.test(f.origin) && /^[A-Z]{3}$/.test(f.dest)) : first;
+      } catch { return first; }
+    }
+    function saveFavs(favs) {
+      try { localStorage.setItem("ra_favs", JSON.stringify(favs)); } catch { showToast("Favori kaydedilemedi."); }
+      renderFavs();
+    }
+    function renderFavs() {
+      const favs = getFavs();
+      $("favLimitBadge").textContent = `${favs.length} / ${MAX_FREE_FAVS} Ücretsiz`;
+      $("favList").innerHTML = favs.length === 0
+        ? `<span class="fav-empty">Henüz favori yok.</span>`
+        : favs.map((f, i) => `
+          <span class="fav-chip" onclick="useFav('${f.origin}','${f.dest}')">${f.origin} → ${f.dest}
+            <span class="fav-del" onclick="event.stopPropagation(); removeFav(${i})">✕</span>
+          </span>`).join("");
+    }
+    function addFavorite() {
+      const origin = readAirport("origin"), dest = origin && readAirport("dest");
+      if (!origin || !dest) return;
+      const favs = getFavs();
+      if (favs.some(f => f.origin === origin && f.dest === dest)) return showToast("Bu rota zaten favorilerinde ekli.");
+      if (favs.length >= MAX_FREE_FAVS) return showToast(`Ücretsiz planda en fazla ${MAX_FREE_FAVS} favori rota eklenebilir.`);
+      saveFavs([...favs, { origin, dest }]);
+    }
+    function removeFav(i) { const f = getFavs(); f.splice(i, 1); saveFavs(f); }
+    function useFav(origin, dest) {
+      $("origin").value = airportText(origin);
+      $("dest").value = airportText(dest);
+      showToast("Rota seçildi. Taramak için Uçuş Ara'ya bas.", true);
     }
 
-    async function fetchDay(origin, dest, date, returnDate) {
-      const params = new URLSearchParams({ origin, dest, date });
-      if (returnDate) params.set("return", returnDate);
-      const res = await fetch(`${WORKER_URL}/?${params.toString()}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      return Array.isArray(json.data) ? json.data : [];
+    // ---- Havayolu filtresi ----
+    const knownAirlines = () => uniq([...DEFAULT_AIRLINES, ...allFlights.map(f => f.airline).filter(Boolean)]);
+    function renderAirlineChips() {
+      $("airlineChips").innerHTML = knownAirlines().map(a => {
+        const on = !hiddenAirlines.has(a);
+        return `<label class="airline-check ${on ? "checked" : ""}"><input type="checkbox" value="${esc(a)}" ${on ? "checked" : ""} /> ${esc(a)}</label>`;
+      }).join("");
+    }
+    $("airlineChips").addEventListener("change", e => {
+      if (e.target.checked) hiddenAirlines.delete(e.target.value); else hiddenAirlines.add(e.target.value);
+      renderAirlineChips();
+      if (allFlights.length) renderResults();
+    });
+    function toggleAllAirlines(on) {
+      hiddenAirlines = on ? new Set() : new Set(knownAirlines());
+      renderAirlineChips();
+      if (allFlights.length) renderResults();
+    }
+
+    function setSpan(span) {
+      currentSpan = span;
+      document.querySelectorAll(".span-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.span) === span));
+      $("returnDate").disabled = span !== 0;
+      $("modeHint").innerHTML = span === 0
+        ? "Seçtiğin günün uçuşları saat ve havayoluyla listelenir."
+        : `<b>${span} günün hepsi</b> taranır, her günün en düşük tek yön fiyatı gösterilir.`;
+    }
+
+    // ---- Sunucu ----
+    async function callApi(params) {
+      const qs = new URLSearchParams(params).toString();
+      const key = "ra5_" + qs;
+      try {
+        const hit = JSON.parse(localStorage.getItem(key));
+        if (hit && Date.now() - Date.parse(hit.fetchedAt) < CACHE_MS) return hit;
+      } catch {}
+      let json;
+      try {
+        const res = await fetch(`${WORKER_URL}/?${qs}`);
+        json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || `Sunucu hatası (${res.status})`);
+        if (params.mode === "calendar" && json.days === undefined)
+          throw new Error("Worker eski sürümde. Yeni worker.js kodunu Cloudflare'e yükle.");
+      } catch (err) {
+        setBadge("err", "Bağlantı sorunu");
+        throw err instanceof TypeError ? new Error("Sunucuya ulaşılamadı. İnternetini kontrol edip tekrar dene.") : err;
+      }
+      setBadge("", "Bağlandı");
+      if (json.count > 0 && json.fetchedAt) {
+        try {
+          Object.keys(localStorage).filter(k => k.startsWith("ra5_")).forEach(k => {
+            let old = true;
+            try { old = Date.now() - Date.parse(JSON.parse(localStorage.getItem(k)).fetchedAt) >= CACHE_MS; } catch {}
+            if (old) localStorage.removeItem(k);
+          });
+          localStorage.setItem(key, JSON.stringify(json));
+        } catch {}
+      }
+      return json;
+    }
+
+    const status = (html, bad) => `<div class="status"${bad ? ' style="color:var(--danger)"' : ""}>${html}</div>`;
+    const loading = text => status(`<span class="spinner"></span> ${esc(text)}`);
+
+    function clearFlights() {
+      allFlights = [];
+      ["filtersBar", "top5Container", "dayTitle"].forEach(id => { $(id).style.display = "none"; });
     }
 
     async function runSearch() {
-      const origin = document.getElementById("origin").value.trim().toUpperCase();
-      const dest = document.getElementById("dest").value.trim().toUpperCase();
-      const date = document.getElementById("date").value;
-      const returnDate = document.getElementById("returnDate").value;
-      const btn = document.getElementById("searchBtn");
-      const output = document.getElementById("output");
-
+      const origin = readAirport("origin"), dest = origin && readAirport("dest");
+      const date = $("date").value;
       if (!origin || !dest || !date) {
-        output.innerHTML = `<div class="status" style="color:var(--danger)">Lütfen kalkış, varış ve tarih bilgilerini girin.</div>`;
+        if (!$("origin").value.trim() || !$("dest").value.trim() || !date) showToast("Kalkış, varış ve tarihi gir.");
         return;
       }
+      if (origin === dest) return showToast("Kalkış ve varış aynı olamaz.");
+      if (date < toIso(new Date())) return showToast("Geçmiş bir tarih seçtin.");
+      const returnDate = currentSpan === 0 ? $("returnDate").value : "";
+      if (returnDate && returnDate < date) return showToast("Dönüş tarihi gidişten önce olamaz.");
+      $("origin").value = airportText(origin);
+      $("dest").value = airportText(dest);
 
-      btn.disabled = true;
-      allFlights = [];
-      document.getElementById("filtersBar").style.display = "none";
+      calendar = null;
+      selectedDay = "";
+      $("calendarBox").style.display = "none";
+      if (currentSpan === 0) return loadDay(origin, dest, date, returnDate);
 
+      const no = ++searchNo, span = currentSpan;
+      clearFlights();
+      $("searchBtn").disabled = true;
+      $("output").innerHTML = loading(`${origin} → ${dest}: ${span} günün fiyatları taranıyor. 1 dakika kadar sürebilir...`);
       try {
-        if (currentMode === "single") {
-          output.innerHTML = `<div class="status"><span class="spinner"></span> ${origin} → ${dest} (${date}) canlı verileri çekiliyor...</div>`;
-          allFlights = await fetchDay(origin, dest, date, returnDate);
-        } else {
-          const span = parseInt(document.getElementById("daysSpan").value, 10);
-          // Kota dostu örnekleme: 30 günde 4, 60 günde 5, 90 günde 6 tarih noktası
-          const step = span === 30 ? 8 : (span === 60 ? 13 : 16);
-          const dates = [];
-          for (let i = 0; i <= span && dates.length < 6; i += step) {
-            dates.push(addDays(date, i));
-          }
-
-          output.innerHTML = `<div class="status"><span class="spinner"></span> ${span} günlük aralıkta ${dates.length} tarih taranıyor...</div>`;
-          for (let i = 0; i < dates.length; i++) {
-            const d = dates[i];
-            output.innerHTML = `<div class="status"><span class="spinner"></span> Taranıyor (${i + 1}/${dates.length}): <strong>${d}</strong>...</div>`;
-            const dayFlights = await fetchDay(origin, dest, d, "");
-            if (dayFlights.length > 0) {
-              allFlights.push(...dayFlights);
-            }
-          }
-        }
-
-        if (allFlights.length === 0) {
-          output.innerHTML = `<div class="status">Bu rota ve tarihler için uçuş bulunamadı.</div>`;
+        const json = await callApi({ mode: "calendar", origin, dest, date, days: span });
+        if (no !== searchNo) return;
+        if (!json.data || !json.data.length) {
+          $("output").innerHTML = status("Bu rota ve tarihlerde fiyat bulunamadı.");
           return;
         }
-
-        populateAirlines();
-        document.getElementById("filtersBar").style.display = "flex";
-        renderFlights();
+        calendar = { origin, dest, start: date, span, data: json.data, fetchedAt: json.fetchedAt };
+        renderCalendar();
+        $("output").innerHTML = status("Uçuş saatlerini görmek için takvimden bir güne dokun.");
       } catch (err) {
-        output.innerHTML = `<div class="status" style="color:var(--danger)">Bağlantı hatası: ${err.message}</div>`;
+        if (no === searchNo) $("output").innerHTML = status(esc(err.message), true);
       } finally {
-        btn.disabled = false;
+        if (no === searchNo) $("searchBtn").disabled = false;
       }
     }
 
-    function populateAirlines() {
-      const sel = document.getElementById("airlineFilter");
-      const airlines = [...new Set(allFlights.map(f => f.airline).filter(Boolean))].sort();
-      sel.innerHTML = `<option value="ALL">Tüm Havayolları</option>` +
-        airlines.map(a => `<option value="${a}">${a}</option>`).join("");
+    async function loadDay(origin, dest, date, returnDate) {
+      const no = ++searchNo;
+      clearFlights();
+      $("searchBtn").disabled = true;
+      $("output").innerHTML = loading(`${origin} → ${dest}, ${niceDate(date)} uçuşları getiriliyor...`);
+      try {
+        const params = { origin, dest, date };
+        if (returnDate) params.return = returnDate;
+        const json = await callApi(params);
+        if (no !== searchNo) return;
+        allFlights = Array.isArray(json.data) ? json.data : [];
+        $("dayTitle").textContent = `${origin} → ${dest}, ${niceDate(date)}${returnDate ? " / dönüş " + niceDate(returnDate) : ""} (fiyatlar ${ago(json.fetchedAt)} görüldü)`;
+        $("dayTitle").style.display = "block";
+        renderAirlineChips();
+        if (!allFlights.length) {
+          $("output").innerHTML = status("Bu gün için uçuş bulunamadı.");
+          return;
+        }
+        $("filtersBar").style.display = "flex";
+        renderResults();
+      } catch (err) {
+        if (no === searchNo) $("output").innerHTML = status(esc(err.message), true);
+      } finally {
+        if (no === searchNo) $("searchBtn").disabled = false;
+      }
     }
 
-    function renderFlights() {
-      const directOnly = document.getElementById("directOnly").checked;
-      const airline = document.getElementById("airlineFilter").value;
-      const sortBy = document.getElementById("sortBy").value;
-      const output = document.getElementById("output");
+    // ---- Takvim ----
+    function pickDay(date) {
+      selectedDay = date;
+      document.querySelectorAll(".day").forEach(b => b.classList.toggle("sel", b.dataset.date === date));
+      loadDay(calendar.origin, calendar.dest, date, "");
+      $("output").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    $("calendarBox").addEventListener("click", e => {
+      const b = e.target.closest("button[data-date]");
+      if (b) pickDay(b.dataset.date);
+    });
 
-      let filtered = allFlights.filter(f => {
-        if (directOnly && f.stops > 0) return false;
-        if (airline !== "ALL" && f.airline !== airline) return false;
-        return true;
-      });
+    function renderCalendar() {
+      const { data, start, span, origin, dest, fetchedAt } = calendar;
+      const byDate = new Map(data.map(d => [d.date, d]));
+      const cheapest = [...data].sort((a, b) => a.price - b.price || a.date.localeCompare(b.date)).slice(0, 5);
+      const bestDates = new Set(cheapest.map(d => d.date));
+      const sorted = data.map(d => d.price).sort((a, b) => a - b);
+      const low = sorted[Math.floor((sorted.length - 1) / 3)], high = sorted[Math.floor((sorted.length - 1) * 2 / 3)];
+      const color = p => p <= low ? "c-low" : p <= high ? "c-mid" : "c-high";
 
-      filtered.sort((a, b) => {
-        if (sortBy === "duration") return (a.totalDurationMinutes || 9999) - (b.totalDurationMinutes || 9999);
-        if (sortBy === "time") return (a.departAt || "").localeCompare(b.departAt || "");
-        return (a.price || 999999) - (b.price || 999999);
-      });
+      const months = new Map();
+      for (let i = 0; i < span; i++) {
+        const iso = addDays(start, i), m = iso.slice(0, 7);
+        if (!months.has(m)) months.set(m, []);
+        months.get(m).push(iso);
+      }
+      const monthHtml = [...months].map(([m, list]) => {
+        const [y, mo] = m.split("-").map(Number);
+        const blanks = (parseIso(list[0]).getDay() + 6) % 7;
+        return `<div class="month"><h3>${MONTHS[mo - 1]} ${y}</h3><div class="month-grid">
+          ${DAYS.map(d => `<div class="dow">${d}</div>`).join("")}${"<div></div>".repeat(blanks)}
+          ${list.map(iso => {
+            const d = byDate.get(iso), n = Number(iso.slice(8));
+            return d
+              ? `<button class="day ${color(d.price)} ${bestDates.has(iso) ? "best" : ""}" data-date="${iso}" aria-label="${niceDate(iso)}, ${money(d.price, d.currency)}"><b>${n}</b><span>${Math.round(d.price).toLocaleString("tr-TR")}</span></button>`
+              : `<div class="day none"><b>${n}</b><span>–</span></div>`;
+          }).join("")}</div></div>`;
+      }).join("");
 
-      document.getElementById("resultCount").textContent = `${filtered.length} uçuş listeleniyor`;
+      $("calendarBox").innerHTML = `
+        <div class="top5-section">
+          <div class="section-title">En ucuz 5 gün</div>
+          <div class="top5-grid">${cheapest.map((d, i) => `
+            <button class="top5-card" data-date="${d.date}">
+              <span class="top5-rank">#${i + 1}</span>
+              <span class="top5-airline">${niceDate(d.date)}</span>
+              <span class="top5-price">${money(d.price, d.currency)}</span>
+              <span class="top5-link">Uçuşları gör</span>
+            </button>`).join("")}</div>
+        </div>
+        <div class="cal-panel">
+          <div class="section-title">${esc(airportText(origin))} → ${esc(airportText(dest))}</div>
+          <div class="cal-info">${span} günün ${data.length} tanesinde fiyat bulundu. Tek yön, kişi başı ${data[0].currency === "TRY" ? "TL" : esc(data[0].currency)}. Fiyatlar ${ago(fetchedAt)} görüldü, bilet sitesinde değişmiş olabilir.</div>
+          <div class="legend"><span><i class="c-low"></i>Ucuz</span><span><i class="c-mid"></i>Orta</span><span><i class="c-high"></i>Pahalı</span><span>– Fiyat yok</span></div>
+          <div class="months">${monthHtml}</div>
+        </div>`;
+      $("calendarBox").style.display = "block";
+    }
 
-      if (filtered.length === 0) {
-        output.innerHTML = `<div class="status">Seçili filtrelere uygun uçuş yok.</div>`;
+    // ---- Uçuş listesi ----
+    function renderResults() {
+      const directOnly = $("directOnly").checked, sortBy = $("sortBy").value;
+      const num = (v, alt) => v > 0 ? v : alt;
+      const filtered = allFlights.filter(f => !(directOnly && f.stops > 0) && !hiddenAirlines.has(f.airline));
+      const byPrice = (a, b) => num(a.price, 1e9) - num(b.price, 1e9);
+      filtered.sort((a, b) =>
+        sortBy === "duration" ? num(a.totalDurationMinutes, 1e6) - num(b.totalDurationMinutes, 1e6)
+        : sortBy === "time" ? String(a.departAt || "").localeCompare(String(b.departAt || ""))
+        : byPrice(a, b));
+
+      $("resultCount").textContent = `${filtered.length} uçuş bulundu`;
+      if (!filtered.length) {
+        $("top5Container").style.display = "none";
+        $("output").innerHTML = status("Seçili filtrelere uygun uçuş yok.");
         return;
       }
 
-      const minPrice = Math.min(...filtered.map(f => f.price || Infinity));
-      const minDur = Math.min(...filtered.map(f => f.totalDurationMinutes || Infinity));
+      const link = (f, cls, text) => safeUrl(f.googleFlightsUrl) ? `<a class="${cls}" href="${safeUrl(f.googleFlightsUrl)}" target="_blank" rel="noopener">${text}</a>` : "";
+      $("top5Container").style.display = "block";
+      $("top5Container").innerHTML = `
+        <div class="top5-section">
+          <div class="section-title">En İyi 5 Uçuş (Fiyata Göre)</div>
+          <div class="top5-grid">${[...filtered].sort(byPrice).slice(0, 5).map((f, i) => `
+            <div class="top5-card">
+              <div class="top5-rank">#${i + 1}</div>
+              <div class="top5-airline">${esc(f.airline || "Havayolu")}</div>
+              <div class="top5-date">${niceDate(f.departureDate)} • ${formatTime(f.departAt)}</div>
+              <div class="top5-price">${money(f.price, f.currency)}</div>
+              ${link(f, "top5-link", "Bilete Git ↗")}
+            </div>`).join("")}</div>
+        </div>`;
 
-      output.innerHTML = filtered.map(f => {
+      const minPrice = Math.min(...filtered.map(f => num(f.price, Infinity)));
+      const minDur = Math.min(...filtered.map(f => num(f.totalDurationMinutes, Infinity)));
+      $("output").innerHTML = filtered.map(f => {
         const leg = f.legs && f.legs[0] ? f.legs[0] : {};
-        const aircraft = leg.aircraft ? `• ${leg.aircraft}` : "";
-        const legroom = leg.legroom ? `• Diz: ${leg.legroom}` : "";
-        const flightNo = (f.flightNumbers && f.flightNumbers[0]) || "";
-        const depTime = formatTime(f.departAt);
-        const arrTime = formatTime(f.arriveAt);
-        const isCheapest = f.price === minPrice;
-        const isFastest = f.totalDurationMinutes === minDur;
-        const isDirect = f.stops === 0;
-        const priceText = f.priceLabel || (f.price ? `${f.price.toLocaleString("tr-TR")} ${f.currency || "TRY"}` : "—");
-        const bookUrl = f.googleFlightsUrl || "#";
-
+        const stops = f.stops === 0 ? `<span class="badge badge-direct">Direkt</span>` : f.stops > 0 ? `<span class="badge">${Number(f.stops)} Aktarma</span>` : "";
         return `
           <div class="flight-card">
-            <div class="airline-info">
-              <div class="airline-name">${f.airline || "Havayolu"} <span style="color:var(--muted);font-weight:500;font-size:0.85rem;">${flightNo}</span></div>
-              <div class="flight-meta">${f.departureDate || ""} ${aircraft} ${legroom}</div>
+            <div>
+              <div class="airline-name">${esc(f.airline || "Havayolu")} <span style="color:var(--muted);font-weight:500;font-size:0.82rem;">${esc((f.flightNumbers || []).join(", "))}</span></div>
+              <div class="flight-meta">${niceDate(f.departureDate)}${leg.aircraft ? " • " + esc(leg.aircraft) : ""}</div>
               <div class="badges">
-                ${isCheapest ? `<span class="badge badge-cheapest">En Ucuz</span>` : ""}
-                ${isFastest ? `<span class="badge badge-fastest">En Hızlı</span>` : ""}
-                ${isDirect ? `<span class="badge badge-direct">Direkt</span>` : `<span class="badge">${f.stops} Aktarma</span>`}
+                ${f.price === minPrice ? `<span class="badge badge-cheapest">En Ucuz</span>` : ""}
+                ${f.totalDurationMinutes === minDur ? `<span class="badge badge-fastest">En Hızlı</span>` : ""}
+                ${stops}
               </div>
             </div>
-
             <div class="route-times">
-              <div class="time-block">
-                <div class="time">${depTime}</div>
-                <div class="code">${f.departAirport || f.origin}</div>
-              </div>
+              <div><div class="time">${formatTime(f.departAt)}</div><div class="code">${esc(f.departAirport || f.origin)}</div></div>
               <div class="duration-line">
-                <div class="duration-text">${f.duration || (f.totalDurationMinutes + " dk")}</div>
+                <div class="duration-text">${esc(f.duration || (f.totalDurationMinutes ? f.totalDurationMinutes + " dk" : ""))}</div>
                 <div class="line"></div>
               </div>
-              <div class="time-block">
-                <div class="time">${arrTime}</div>
-                <div class="code">${f.arriveAirport || f.destination}</div>
-              </div>
+              <div><div class="time">${formatTime(f.arriveAt)}</div><div class="code">${esc(f.arriveAirport || f.destination)}</div></div>
             </div>
-
             <div class="price-box">
-              <div class="price-val">${priceText}</div>
-              <a class="btn-book" href="${bookUrl}" target="_blank" rel="noopener">Google Flights'ta Aç ↗</a>
+              <div class="price-val">${money(f.price, f.currency)}</div>
+              ${link(f, "btn-book", "Google Flights ↗")}
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
+
+    // ---- Başlangıç ----
+    $("airports").innerHTML = Object.keys(AIRPORTS).map(c => `<option value="${esc(airportText(c))}"></option>`).join("");
+    $("origin").value = airportText("SAW");
+    $("dest").value = airportText("SZF");
+    $("date").value = $("date").min = $("returnDate").min = toIso(new Date());
+    setSpan(90);
+    renderFavs();
+    renderAirlineChips();
   </script>
 </body>
 </html>
