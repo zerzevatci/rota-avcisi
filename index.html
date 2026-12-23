@@ -71,17 +71,12 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 16px;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      padding: 14px 16px;
+      margin-bottom: 14px;
       box-shadow: var(--shadow);
     }
-    .fav-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .fav-title { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .fav-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .fav-title { font-size: 1rem; font-weight: 800; }
     .fav-count {
       font-size: 0.75rem; font-weight: 700; color: var(--orange);
       background: var(--orange-soft); border: 1px solid #fed7aa;
@@ -101,8 +96,6 @@
       border: 1px solid #fed7aa; border-radius: 999px; padding: 3px 9px; cursor: pointer;
     }
     .fav-bell.on { color: var(--accent); background: var(--accent-soft); border-color: #a7f3d0; }
-    .fav-info { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .fav-info small { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
     .head-right { display: flex; align-items: center; gap: 8px; }
     .btn-lang {
       background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 999px;
@@ -120,16 +113,21 @@
     .show-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
     .show-head .section-title { margin: 0; }
     .show-head select { background: #f8fafc; border: 1px solid var(--border); padding: 6px 10px; border-radius: 9px; font-weight: 600; color: var(--text); max-width: 100%; }
-    .show-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-    .show-grid + .show-head { margin-top: 18px; }
+    .show-head .section-title { font-size: 1.2rem; font-weight: 800; }
+    .show-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; }
+    .show-grid + .show-head { margin-top: 26px; }
     .show-card {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
-      font-family: inherit; color: var(--text); text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px;
+      font-family: inherit; color: var(--text); text-align: left; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
     .show-card:hover { border-color: var(--primary); }
-    .show-card span { font-size: 0.84rem; font-weight: 700; }
-    .show-card b { font-size: 1.05rem; font-weight: 800; color: var(--accent); }
-    .show-card small { font-size: 0.72rem; color: var(--muted); }
+    .show-card > span { min-width: 0; }
+    .show-card > span:last-child { text-align: right; flex-shrink: 0; }
+    .show-card strong { display: block; font-size: 1.05rem; font-weight: 800; }
+    .show-card b { display: block; font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+    .show-card small { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+    .show-card small.go { color: var(--primary); font-weight: 700; }
     .fav-empty { font-size: 0.82rem; color: var(--muted); }
 
     /* Uyarı Mesajı */
@@ -214,6 +212,7 @@
     .every-bar i { font-style: normal; font-size: 1.3rem; }
     .every-bar button.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
     .alarm-card { width: 100%; background: var(--accent-soft); border: 1px solid #a7f3d0; border-radius: 12px; padding: 12px 14px; }
+    .alarm-card strong { display: block; font-size: 1rem; font-weight: 800; }
     .alarm-card small { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
     .alarm-card b { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
     .alarm-card .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
@@ -469,17 +468,24 @@
       </div>
     </header>
 
-    <!-- Favori Rotalar (en fazla 5) ve Fiyat Alarmı (1 tane) -->
+    <!-- Favori rotalar (en fazla 5) -->
     <div class="fav-bar">
-      <div class="fav-left">
-        <span class="fav-title">⭐ Favoriler:</span>
-        <div id="favList" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"></div>
-      </div>
-      <div id="alarmCard" class="alarm-card" style="display:none;"></div>
-      <div class="fav-info">
+      <div class="fav-head">
+        <span class="fav-title">⭐ Favori rotalarım</span>
         <span id="favLimitBadge" class="fav-count">0 / 5 Favori</span>
-        <span id="alarmBadge" class="fav-count">🔔 0 / 1 Alarm</span>
       </div>
+      <div id="favList" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"></div>
+    </div>
+
+    <!-- Fiyat alarmı (1 tane) -->
+    <div class="fav-bar">
+      <div class="fav-head">
+        <span class="fav-title">🔔 Fiyat alarmım</span>
+        <span id="alarmBadge" class="fav-count">0 / 1 Alarm</span>
+      </div>
+      <div id="alarmCard" class="alarm-card"></div>
+      <span id="alarmEmpty" class="fav-empty">Henüz alarm yok. Yukarıdaki bir favorinin 🔔 düğmesine dokunarak kurabilirsin.</span>
+    </div>
     </div>
 
     <div id="toast" class="toast"></div>
@@ -651,9 +657,11 @@
       "● Hazır": "● Ready",
       "Bağlandı": "Connected",
       "Bağlantı sorunu": "Connection problem",
-      "⭐ Favoriler:": "⭐ Favourites:",
+      "⭐ Favori rotalarım": "⭐ My favourite routes",
+      "🔔 Fiyat alarmım": "🔔 My price alert",
+      "Henüz alarm yok. Yukarıdaki bir favorinin 🔔 düğmesine dokunarak kurabilirsin.": "No alert yet. Tap 🔔 on a favourite above to set one.",
       "{0} / {1} Favori": "{0} / {1} Favourites",
-      "🔔 {0} / 1 Alarm": "🔔 {0} / 1 Alert",
+      "{0} / 1 Alarm": "{0} / 1 Alert",
       "Nereden": "From",
       "Nereye": "To",
       "Şehir veya kod": "City or code",
@@ -716,6 +724,7 @@
       "Bu rotanın fiyat geçmişi birikiyor ({0} / {1} gün). Dolunca fiyatın ucuz mu pahalı mı olduğunu burada göstereceğiz.": "We are still collecting this route's price history ({0} / {1} days). Once ready, we'll show here whether the price is low or high.",
       "Nereye ucuza giderim?": "Where can I go for less?",
       "En çok aranan rotalar": "Most searched routes",
+      "Kalkış: {0}": "From: {0}",
       "Her yerden": "From anywhere",
       "{0} kalkışlı": "From {0}",
       "Son 24 saatteki aramalarda görülen fiyatlar. Güncel fiyat için rotaya dokun.": "Prices seen in searches over the last 24 hours. Tap a route for the current price.",
@@ -1021,7 +1030,7 @@
     function renderFavs() {
       const favs = getFavs(), alarm = getAlarm();
       $("favLimitBadge").textContent = t("{0} / {1} Favori", favs.length, MAX_FAVS);
-      $("alarmBadge").textContent = t("🔔 {0} / 1 Alarm", alarm ? 1 : 0);
+      $("alarmBadge").textContent = t("{0} / 1 Alarm", alarm ? 1 : 0);
       $("favList").innerHTML = favs.length === 0
         ? `<span class="fav-empty">${t("Henüz favori yok.")}</span>`
         : favs.map((f, i) => `
@@ -1089,10 +1098,12 @@
     // Alarm kartı: son bilinen fiyat ve isteğe bağlı güncelleme
     function renderAlarmCard(alarm) {
       $("alarmCard").style.display = alarm ? "" : "none";
+      $("alarmEmpty").style.display = alarm ? "none" : "";
       if (!alarm) return;
       const [icon, name] = EVERY[alarm.every] || EVERY.gun;
       $("alarmCard").innerHTML = `
-        <small>🔔 ${esc(routeText(alarm))} • ${t("Limit {0}", money(alarm.limit))} • ${icon} ${t(name)}</small>
+        <strong>${esc(airportText(alarm.origin))} ${alarm.rt ? "⇄" : "→"} ${esc(airportText(alarm.dest))}${alarm.rt ? `, ${t("{0} gün", alarm.stay)}` : ""}</strong>
+        <small>${t("Limit {0}", money(alarm.limit))} • ${icon} ${t(name)}</small>
         ${alarm.lastPrice
           ? `<b>${money(alarm.lastPrice)}</b><small>${t("Son fiyat: {0}, {1} görüldü.", dateText({ date: alarm.lastDate }, alarm), ago(alarm.lastCheck))} ${t("Anlık fiyatlar değişebilmektedir.")}</small>`
           : `<small>${t("Henüz kayıtlı fiyat yok.")}</small>`}
@@ -1334,13 +1345,13 @@
       if (!ucuz.length && !populer.length) return;
       const card = x => `
         <button class="show-card" data-route="${esc(x.origin)}-${esc(x.dest)}">
-          <span>${esc(airportText(x.origin))} → ${esc(airportText(x.dest))}</span>
-          ${x.price ? `<b>${money(x.price)}</b><small>${niceDate(x.date)}, ${t("(fiyatlar {0} görüldü)", ago(x.fetchedAt)).slice(1, -1)}</small>` : `<small>${t("Fiyatları gör")}</small>`}
+          <span><strong>${esc(airportText(x.dest))}</strong><small>${t("Kalkış: {0}", esc(airportText(x.origin)))}</small></span>
+          <span>${x.price ? `<b>${money(x.price)}</b><small>${t("Gidiş: {0}", niceDate(x.date))}</small>` : `<small class="go">${t("Fiyatları gör")}</small>`}</span>
         </button>`;
       const origins = uniq(ucuz.map(x => x.origin));
       const cheap = !ucuz.length ? "" : `
         <div class="show-head">
-          <div class="section-title">${t("Nereye ucuza giderim?")}</div>
+          <div class="section-title">💸 ${t("Nereye ucuza giderim?")}</div>
           ${origins.length < 2 ? "" : `<select id="showFrom" aria-label="${t("Nereden")}" onchange="renderShowcase(this.value)">
             <option value="">${t("Her yerden")}</option>
             ${origins.map(o => `<option value="${esc(o)}" ${o === from ? "selected" : ""}>${esc(t("{0} kalkışlı", airportText(o)))}</option>`).join("")}
@@ -1349,7 +1360,7 @@
         <div class="price-note">${t("Son 24 saatteki aramalarda görülen fiyatlar. Güncel fiyat için rotaya dokun.")}</div>
         <div class="show-grid">${ucuz.filter(x => !from || x.origin === from).slice(0, 6).map(card).join("")}</div>`;
       const popular = !populer.length ? "" : `
-        <div class="show-head"><div class="section-title">${t("En çok aranan rotalar")}</div></div>
+        <div class="show-head"><div class="section-title">🔥 ${t("En çok aranan rotalar")}</div></div>
         <div class="show-grid">${populer.map(card).join("")}</div>`;
       $("showcase").innerHTML = cheap + popular;
       $("showcase").style.display = "block";
