@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rota Avcısı TR — Canlı Uçuş & Fiyat Takip</title>
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -92,6 +96,11 @@
     .fav-chip:hover { background: #dbeafe; }
     .fav-del { color: var(--muted); font-size: 0.9rem; margin-left: 2px; cursor: pointer; }
     .fav-del:hover { color: var(--danger); }
+    .fav-bell {
+      font: inherit; font-size: 0.76rem; color: var(--orange); background: var(--orange-soft);
+      border: 1px solid #fed7aa; border-radius: 999px; padding: 3px 9px; cursor: pointer;
+    }
+    .fav-bell.on { color: var(--accent); background: var(--accent-soft); border-color: #a7f3d0; }
     .fav-empty { font-size: 0.82rem; color: var(--muted); }
 
     /* Uyarı Mesajı */
@@ -144,10 +153,12 @@
     /* Form Grid */
     .grid-form {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      grid-template-columns: 1.7fr 1.7fr 1fr 1fr;
       gap: 12px;
       align-items: end;
     }
+    .field { min-width: 0; }
+    .field input[list]::-webkit-calendar-picker-indicator { display: none !important; }
     .field label {
       display: block;
       font-size: 0.74rem;
@@ -341,6 +352,36 @@
     button.top5-card { font-family: inherit; text-align: left; color: var(--text); cursor: pointer; }
     button.top5-card:hover { border-color: var(--primary); }
 
+    /* Fiyat alarmı */
+    .alarm-box {
+      width: min(420px, calc(100vw - 32px)); margin: auto; border: none; border-radius: 18px;
+      padding: 20px; color: var(--text); box-shadow: 0 20px 60px rgba(15,23,42,0.35);
+    }
+    .alarm-box::backdrop { background: rgba(15,23,42,0.5); }
+    .alarm-box h2 { font-size: 1.1rem; font-weight: 800; }
+    .alarm-route { font-size: 0.86rem; color: var(--muted); font-weight: 600; margin-bottom: 14px; }
+    .alarm-now { background: var(--accent-soft); border: 1px solid #a7f3d0; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+    .alarm-now small { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .alarm-now b { font-size: 1.4rem; font-weight: 800; color: var(--accent); }
+    .alarm-box .field { margin-bottom: 12px; }
+    .alarm-box .field input { font-size: 1.1rem; }
+    .alarm-msg { font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 14px; }
+    .alarm-msg.bad { color: var(--danger); }
+    .alarm-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .alarm-actions .btn-search { flex: 1; }
+    .btn-plain {
+      background: none; border: 1.5px solid var(--border); color: var(--muted); border-radius: 11px;
+      padding: 10px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-plain.del { color: var(--danger); border-color: #fecaca; }
+
+    @media (max-width: 900px) {
+      .grid-form { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .grid-form .wide { grid-column: 1 / -1; }
+      .panel { padding: 16px; }
+    }
     @media (max-width: 720px) {
       .cal-panel { padding: 12px 10px; }
       .top5-grid { grid-template-columns: 1fr 1fr; }
@@ -362,13 +403,13 @@
       <span id="apiBadge" class="badge-live idle">● Hazır</span>
     </header>
 
-    <!-- Favori Rotalar (Maks. 3 Ücretsiz) -->
+    <!-- Favori Rota (1 Ücretsiz) ve Fiyat Alarmı -->
     <div class="fav-bar">
       <div class="fav-left">
         <span class="fav-title">⭐ Favoriler:</span>
         <div id="favList" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"></div>
       </div>
-      <span id="favLimitBadge" class="fav-count">0 / 3 Ücretsiz</span>
+      <span id="favLimitBadge" class="fav-count">0 / 1 Ücretsiz</span>
     </div>
 
     <div id="toast" class="toast"></div>
@@ -384,11 +425,11 @@
       </div>
 
       <div class="grid-form">
-        <div class="field">
+        <div class="field wide">
           <label for="origin">Nereden</label>
           <input id="origin" type="text" list="airports" placeholder="Şehir veya kod" autocomplete="off" onfocus="this.select()" />
         </div>
-        <div class="field">
+        <div class="field wide">
           <label for="dest">Nereye</label>
           <input id="dest" type="text" list="airports" placeholder="Şehir veya kod" autocomplete="off" onfocus="this.select()" />
         </div>
@@ -454,9 +495,34 @@
     </div>
   </div>
 
+  <!-- Fiyat alarmı penceresi -->
+  <dialog id="alarmBox" class="alarm-box" aria-labelledby="alarmTitle">
+    <h2 id="alarmTitle">🔔 Fiyat alarmı</h2>
+    <div id="alarmRoute" class="alarm-route"></div>
+    <div id="alarmNow" class="alarm-now"></div>
+    <div class="field">
+      <label for="alarmDays">Hangi günler izlensin</label>
+      <select id="alarmDays" onchange="renderAlarmNow()">
+        <option value="30">Önümüzdeki 30 gün</option>
+        <option value="60">Önümüzdeki 60 gün</option>
+        <option value="90">Önümüzdeki 90 gün</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="alarmLimit">Bu fiyata inince haber ver (TL)</label>
+      <input id="alarmLimit" type="text" inputmode="numeric" autocomplete="off" placeholder="Limit fiyat" oninput="renderAlarmNow()" />
+    </div>
+    <div id="alarmMsg" class="alarm-msg"></div>
+    <div class="alarm-actions">
+      <button id="alarmSave" class="btn-search" onclick="saveAlarm()">Alarmı Kur</button>
+      <button id="alarmDelete" class="btn-plain del" onclick="deleteAlarm()">Alarmı Sil</button>
+      <button class="btn-plain" onclick="$('alarmBox').close()">Vazgeç</button>
+    </div>
+  </dialog>
+
   <script>
     const WORKER_URL = "https://rotaavcisi.rotaavcisitr.workers.dev";
-    const MAX_FREE_FAVS = 3;
+    const MAX_FREE_FAVS = 1;
     const CACHE_MS = 6 * 60 * 60 * 1000;
     const DEFAULT_AIRLINES = ["AJet", "Pegasus", "Turkish Airlines", "SunExpress"];
     const AIRPORTS = {
@@ -542,7 +608,7 @@
 
     // ---- Favoriler ----
     function getFavs() {
-      const first = [{ origin: "SAW", dest: "SZF" }, { origin: "SAW", dest: "ADF" }];
+      const first = [{ origin: "SAW", dest: "SZF" }];
       try {
         const v = JSON.parse(localStorage.getItem("ra_favs"));
         return Array.isArray(v) ? v.filter(f => /^[A-Z]{3}$/.test(f.origin) && /^[A-Z]{3}$/.test(f.dest)) : first;
@@ -553,12 +619,15 @@
       renderFavs();
     }
     function renderFavs() {
-      const favs = getFavs();
+      const favs = getFavs(), alarm = getAlarm();
       $("favLimitBadge").textContent = `${favs.length} / ${MAX_FREE_FAVS} Ücretsiz`;
       $("favList").innerHTML = favs.length === 0
         ? `<span class="fav-empty">Henüz favori yok.</span>`
         : favs.map((f, i) => `
           <span class="fav-chip" onclick="useFav('${f.origin}','${f.dest}')">${f.origin} → ${f.dest}
+            ${sameRoute(alarm, f)
+              ? `<button class="fav-bell on" onclick="event.stopPropagation(); openAlarm('${f.origin}','${f.dest}')">🔔 ${money(alarm.limit)}</button>`
+              : `<button class="fav-bell" onclick="event.stopPropagation(); openAlarm('${f.origin}','${f.dest}')">🔔 Alarm kur</button>`}
             <span class="fav-del" onclick="event.stopPropagation(); removeFav(${i})">✕</span>
           </span>`).join("");
     }
@@ -567,14 +636,162 @@
       if (!origin || !dest) return;
       const favs = getFavs();
       if (favs.some(f => f.origin === origin && f.dest === dest)) return showToast("Bu rota zaten favorilerinde ekli.");
-      if (favs.length >= MAX_FREE_FAVS) return showToast(`Ücretsiz planda en fazla ${MAX_FREE_FAVS} favori rota eklenebilir.`);
+      if (favs.length >= MAX_FREE_FAVS) return showToast(`Ücretsiz planda ${MAX_FREE_FAVS} favori rota eklenebilir. Önce mevcut favoriyi ✕ ile kaldır.`);
       saveFavs([...favs, { origin, dest }]);
     }
-    function removeFav(i) { const f = getFavs(); f.splice(i, 1); saveFavs(f); }
+    async function removeFav(i) {
+      const favs = getFavs(), [gone] = favs.splice(i, 1);
+      if (sameRoute(getAlarm(), gone)) {
+        if (!confirm("Bu rotanın fiyat alarmı da silinecek. Devam edilsin mi?")) return;
+        try { await dropAlarm(); } catch (err) { return showToast(err.message); }
+      }
+      saveFavs(favs);
+    }
     function useFav(origin, dest) {
       $("origin").value = airportText(origin);
       $("dest").value = airportText(dest);
       showToast("Rota seçildi. Taramak için Uçuş Ara'ya bas.", true);
+    }
+
+    // ---- Fiyat alarmı (cihaz başına 1 alarm) ----
+    const OLD_WORKER = "Worker eski sürümde. Yeni worker.js kodunu Cloudflare'e yükle.";
+    const pushReady = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+    const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const sameRoute = (a, b) => !!a && !!b && a.origin === b.origin && a.dest === b.dest;
+    let alarmDraft = null; // { origin, dest, data, fetchedAt, error, key }
+
+    function getAlarm() {
+      try {
+        const a = JSON.parse(localStorage.getItem("ra_alarm"));
+        return a && /^[A-Z]{3}$/.test(a.origin) && /^[A-Z]{3}$/.test(a.dest) && a.limit > 0 ? a : null;
+      } catch { return null; }
+    }
+    function setAlarm(alarm) {
+      try {
+        if (alarm) localStorage.setItem("ra_alarm", JSON.stringify(alarm)); else localStorage.removeItem("ra_alarm");
+      } catch {}
+      renderFavs();
+    }
+    async function alarmApi(mode, body) {
+      let res;
+      try {
+        res = await fetch(`${WORKER_URL}/?mode=${mode}`, body && {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+        });
+      } catch { throw new Error("Sunucuya ulaşılamadı. İnternetini kontrol edip tekrar dene."); }
+      const json = await res.json().catch(() => ({}));
+      if (/Eksik parametre|Yalnızca GET desteklenir/.test(json.error || "")) throw new Error(OLD_WORKER);
+      if (!res.ok) throw new Error(json.error || `Sunucu hatası (${res.status})`);
+      return json;
+    }
+    async function currentSubscription() {
+      const reg = pushReady && await navigator.serviceWorker.getRegistration();
+      return reg ? reg.pushManager.getSubscription() : null;
+    }
+
+    function openAlarm(origin, dest) {
+      if (isIos && !pushReady)
+        return showToast("iPhone'da bildirim için: Safari'de Paylaş > Ana Ekrana Ekle de, sonra uygulamayı ana ekrandan açıp alarmı kur.", true);
+      if (!pushReady) return showToast("Bu tarayıcı bildirim desteklemiyor. Chrome ile açmayı dene.");
+      const old = getAlarm(), same = sameRoute(old, { origin, dest });
+      const draft = alarmDraft = { origin, dest, data: null };
+      $("alarmRoute").textContent = `${airportText(origin)} → ${airportText(dest)}, tek yön`;
+      $("alarmDays").value = same ? old.days : 90;
+      $("alarmLimit").value = same ? old.limit.toLocaleString("tr-TR") : "";
+      $("alarmSave").textContent = same ? "Alarmı Güncelle" : "Alarmı Kur";
+      $("alarmSave").disabled = false;
+      $("alarmDelete").style.display = same ? "" : "none";
+      renderAlarmNow();
+      $("alarmBox").showModal();
+
+      const update = change => { Object.assign(draft, change); if (alarmDraft === draft) renderAlarmNow(); };
+      callApi({ mode: "calendar", origin, dest, date: toIso(new Date()), days: 90 })
+        .then(json => update({ data: json.data || [], fetchedAt: json.fetchedAt }))
+        .catch(err => update({ data: [], error: err.message }));
+      // Anahtar önceden alınır ki düğmeye basınca izin penceresi beklemeden açılsın
+      alarmApi("push-key").then(json => { draft.key = json.key; }).catch(() => {});
+    }
+
+    const readLimit = () => Number($("alarmLimit").value.split(",")[0].replace(/\D/g, ""));
+    function cheapestIn(days) {
+      const last = addDays(toIso(new Date()), days - 1);
+      return alarmDraft.data.filter(d => d.date <= last).reduce((min, d) => !min || d.price < min.price ? d : min, null);
+    }
+    function alarmMsg(text, bad) {
+      $("alarmMsg").textContent = text;
+      $("alarmMsg").classList.toggle("bad", !!bad);
+    }
+    function renderAlarmNow() {
+      const box = $("alarmNow"), days = Number($("alarmDays").value), limit = readLimit();
+      const old = getAlarm();
+      let best = null;
+      if (!alarmDraft.data) box.innerHTML = `<small>Şu anki en ucuz fiyat</small><span class="spinner"></span>`;
+      else if (alarmDraft.error) box.innerHTML = `<small>Şu anki en ucuz fiyat alınamadı: ${esc(alarmDraft.error)}</small>`;
+      else if (!(best = cheapestIn(days))) box.innerHTML = `<small>Önümüzdeki ${days} günde fiyat bulunamadı.</small>`;
+      else box.innerHTML = `<small>Şu anki en ucuz fiyat</small><b>${money(best.price, best.currency)}</b><small>${niceDate(best.date)} uçuşu, ${ago(alarmDraft.fetchedAt)} görüldü</small>`;
+
+      if (best && limit >= best.price) alarmMsg("Fiyat şu an zaten bu limitin altında. İlk taramada bildirim gelir.");
+      else if (old && !sameRoute(old, alarmDraft)) alarmMsg(`${old.origin} → ${old.dest} alarmı silinir, yerine bu kurulur.`);
+      else alarmMsg("Rota her sabah 09:00 civarında bir kez taranır.");
+    }
+
+    async function saveAlarm() {
+      const draft = alarmDraft, limit = readLimit(), days = Number($("alarmDays").value);
+      if (!(limit >= 1 && limit <= 1000000)) return alarmMsg("Bir limit fiyat gir.", true);
+      $("alarmSave").disabled = true;
+      try {
+        if (await Notification.requestPermission() !== "granted")
+          throw new Error("Bildirim izni verilmedi. Tarayıcının site ayarlarından bildirimlere izin ver.");
+        alarmMsg("Alarm kuruluyor...");
+        const key = draft.key || (await alarmApi("push-key")).key;
+        await navigator.serviceWorker.register("sw.js");
+        const reg = await navigator.serviceWorker.ready;
+        const subscription = await subscribePush(reg, key);
+        await alarmApi("alarm", { subscription, origin: draft.origin, dest: draft.dest, days, limit });
+        setAlarm({ origin: draft.origin, dest: draft.dest, days, limit });
+        $("alarmBox").close();
+        showToast("Alarm kuruldu. Telefonuna onay bildirimi gönderildi.", true);
+      } catch (err) {
+        alarmMsg(err.name === "AbortError" ? "Bildirim servisine bağlanılamadı, tekrar dene." : err.message, true);
+      } finally {
+        $("alarmSave").disabled = false;
+      }
+    }
+    async function subscribePush(reg, key) {
+      const bytes = Uint8Array.from(atob(key.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+      const old = await reg.pushManager.getSubscription();
+      if (old) {
+        const oldKey = new Uint8Array(old.options.applicationServerKey || []);
+        if (oldKey.length === bytes.length && oldKey.every((b, i) => b === bytes[i])) return old;
+        await old.unsubscribe(); // sunucu anahtarı değişmiş
+      }
+      return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+    }
+
+    async function dropAlarm() {
+      const sub = await currentSubscription();
+      if (sub) await alarmApi("alarm-sil", { endpoint: sub.endpoint });
+      setAlarm(null);
+    }
+    async function deleteAlarm() {
+      try {
+        await dropAlarm();
+        $("alarmBox").close();
+        showToast("Alarm silindi.", true);
+      } catch (err) { alarmMsg(err.message, true); }
+    }
+    // Açılışta alarmın sunucuda hâlâ durduğunu doğrular
+    async function syncAlarm() {
+      const local = getAlarm();
+      if (!local) return;
+      try {
+        const sub = await currentSubscription();
+        const on = sub && Notification.permission === "granted";
+        const { alarm } = on ? await alarmApi("alarm-durum", { endpoint: sub.endpoint }) : { alarm: null };
+        if (alarm) return setAlarm(alarm);
+        setAlarm(null);
+        showToast(`${local.origin} → ${local.dest} fiyat alarmı kapanmış. Favorideki 🔔 ile yeniden kurabilirsin.`);
+      } catch {} // bağlantı yoksa bir sonraki açılışta bakılır
     }
 
     // ---- Havayolu filtresi ----
@@ -619,7 +836,7 @@
         json = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(json.error || `Sunucu hatası (${res.status})`);
         if (params.mode === "calendar" && json.days === undefined)
-          throw new Error("Worker eski sürümde. Yeni worker.js kodunu Cloudflare'e yükle.");
+          throw new Error(OLD_WORKER);
       } catch (err) {
         setBadge("err", "Bağlantı sorunu");
         throw err instanceof TypeError ? new Error("Sunucuya ulaşılamadı. İnternetini kontrol edip tekrar dene.") : err;
@@ -668,7 +885,7 @@
       const no = ++searchNo, span = currentSpan;
       clearFlights();
       $("searchBtn").disabled = true;
-      $("output").innerHTML = loading(`${origin} → ${dest}: ${span} günün fiyatları taranıyor. 1 dakika kadar sürebilir...`);
+      $("output").innerHTML = loading(`${origin} → ${dest}: ${span} günün fiyatları getiriliyor...`);
       try {
         const json = await callApi({ mode: "calendar", origin, dest, date, days: span });
         if (no !== searchNo) return;
@@ -846,6 +1063,18 @@
     setSpan(90);
     renderFavs();
     renderAirlineChips();
+    syncAlarm();
+
+    // Bildirimden açılınca alarmın rotasını göster: ?rota=SAW-SZF&gun=90
+    const link = new URLSearchParams(location.search);
+    const linkRoute = /^([A-Z]{3})-([A-Z]{3})$/.exec(link.get("rota") || "");
+    if (linkRoute) {
+      history.replaceState(null, "", location.pathname);
+      $("origin").value = airportText(linkRoute[1]);
+      $("dest").value = airportText(linkRoute[2]);
+      if (["30", "60", "90"].includes(link.get("gun"))) setSpan(Number(link.get("gun")));
+      runSearch();
+    }
   </script>
 </body>
 </html>
