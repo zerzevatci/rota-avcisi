@@ -101,6 +101,14 @@
       border: 1px solid #fed7aa; border-radius: 999px; padding: 3px 9px; cursor: pointer;
     }
     .fav-bell.on { color: var(--accent); background: var(--accent-soft); border-color: #a7f3d0; }
+    .fav-info { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .fav-info small { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+    .head-right { display: flex; align-items: center; gap: 8px; }
+    .btn-lang {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 999px;
+      padding: 5px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .price-note { font-size: 0.78rem; color: var(--muted); margin-bottom: 12px; }
     .fav-empty { font-size: 0.82rem; color: var(--muted); }
 
     /* Uyarı Mesajı */
@@ -366,6 +374,7 @@
     .alarm-box .field { margin-bottom: 12px; }
     .alarm-box .field input { font-size: 1.1rem; }
     .alarm-msg { font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 14px; }
+    .alarm-msg:empty { display: none; }
     .alarm-msg.bad { color: var(--danger); }
     .alarm-actions { display: flex; gap: 10px; flex-wrap: wrap; }
     .alarm-actions .btn-search { flex: 1; }
@@ -379,6 +388,8 @@
       .grid-form { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 600px) {
+      .fav-chip { padding: 5px 8px; gap: 4px; }
+      #favList { gap: 6px !important; }
       .grid-form .wide { grid-column: 1 / -1; }
       .panel { padding: 16px; }
     }
@@ -400,16 +411,23 @@
           <p>30 / 60 / 90 günün her birinin en ucuz fiyatı</p>
         </div>
       </div>
-      <span id="apiBadge" class="badge-live idle">● Hazır</span>
+      <div class="head-right">
+        <span id="apiBadge" class="badge-live idle">● Hazır</span>
+        <button id="langBtn" class="btn-lang" onclick="switchLang()">English</button>
+      </div>
     </header>
 
-    <!-- Favori Rota (1 Ücretsiz) ve Fiyat Alarmı -->
+    <!-- Favori Rotalar (en fazla 5) ve Fiyat Alarmı (1 tane) -->
     <div class="fav-bar">
       <div class="fav-left">
         <span class="fav-title">⭐ Favoriler:</span>
         <div id="favList" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"></div>
       </div>
-      <span id="favLimitBadge" class="fav-count">0 / 1 Ücretsiz</span>
+      <div class="fav-info">
+        <span id="favLimitBadge" class="fav-count">0 / 5 Favori</span>
+        <span id="alarmBadge" class="fav-count">🔔 0 / 1 Alarm</span>
+        <small>Alarm taraması varsayılan: günde 1 kez</small>
+      </div>
     </div>
 
     <div id="toast" class="toast"></div>
@@ -470,6 +488,8 @@
     <div id="calendarBox" style="display:none;"></div>
     <div id="dayTitle" class="section-title" style="display:none;"></div>
 
+    <div id="priceNote" class="price-note" style="display:none;">ℹ️ Fiyatlar anlık olarak değişebilir. Kesin fiyatı bilet sitesinde kontrol et.</div>
+
     <!-- Filtreler -->
     <div id="filtersBar" class="filters-bar" style="display:none;">
       <label style="display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;">
@@ -491,7 +511,7 @@
 
     <!-- Ana Liste -->
     <div id="output" class="flight-list">
-      <div class="status">Arama yapmak için <strong>Uçuş Ara</strong> butonuna tıklayın veya yukarıdan bir favori rota seçin.</div>
+      <div class="status">Arama yapmak için Uçuş Ara butonuna dokun veya yukarıdan bir favori rota seç.</div>
     </div>
   </div>
 
@@ -513,6 +533,7 @@
       <input id="alarmLimit" type="text" inputmode="numeric" autocomplete="off" placeholder="Limit fiyat" oninput="renderAlarmNow()" />
     </div>
     <div id="alarmMsg" class="alarm-msg"></div>
+    <div class="price-note">Varsayılan: günde 1 kez, sabah 09:00 civarında taranır. Gün içinde yapılan bir aramada fiyat limitine inerse hemen haber verilir. Fiyatlar anlık olarak değişebilir.</div>
     <div class="alarm-actions">
       <button id="alarmSave" class="btn-search" onclick="saveAlarm()">Alarmı Kur</button>
       <button id="alarmDelete" class="btn-plain del" onclick="deleteAlarm()">Alarmı Sil</button>
@@ -522,8 +543,8 @@
 
   <script>
     const WORKER_URL = "https://rotaavcisi.rotaavcisitr.workers.dev";
-    const MAX_FREE_FAVS = 1;
-    const CACHE_MS = 6 * 60 * 60 * 1000;
+    const MAX_FAVS = 5;   // alarm ise cihaz başına 1 tane
+    const CACHE_MS = 15 * 60 * 1000; // aynı arama 15 dakika içinde yinelenmez
     const DEFAULT_AIRLINES = ["AJet", "Pegasus", "Turkish Airlines", "SunExpress"];
     const AIRPORTS = {
       COV: "Adana Mersin Çukurova", ADF: "Adıyaman", AJI: "Ağrı", MZH: "Amasya Merzifon", ESB: "Ankara Esenboğa",
@@ -537,8 +558,104 @@
       GNY: "Şanlıurfa GAP", NKT: "Şırnak", TEQ: "Tekirdağ Çorlu", TJK: "Tokat", TZX: "Trabzon", USQ: "Uşak",
       VAN: "Van Ferit Melen",
     };
-    const MONTHS = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
-    const DAYS = ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
+    // ---- Dil: Türkçe metin anahtardır, İngilizcesi burada durur ----
+    const EN = {
+      "Rota Avcısı TR — Canlı Uçuş & Fiyat Takip": "Rota Avcısı TR — Flight Prices & Alerts",
+      "30 / 60 / 90 günün her birinin en ucuz fiyatı": "The cheapest fare for each of the next 30 / 60 / 90 days",
+      "● Hazır": "● Ready", "Bağlandı": "Connected", "Bağlantı sorunu": "Connection problem",
+      "⭐ Favoriler:": "⭐ Favourites:", "{0} / {1} Favori": "{0} / {1} Favourites", "🔔 {0} / 1 Alarm": "🔔 {0} / 1 Alert",
+      "Alarm taraması varsayılan: günde 1 kez": "Alert check by default: once a day",
+      "Tek Gün Canlı": "Single Day Live", "30 Gün Takvim": "30-Day Calendar", "60 Gün Takvim": "60-Day Calendar", "90 Gün Takvim": "90-Day Calendar",
+      "Nereden": "From", "Nereye": "To", "Şehir veya kod": "City or code",
+      "Başlangıç / Gidiş Tarihi": "Start / Departure Date", "Dönüş (Yalnızca Tek Gün)": "Return (Single Day Only)",
+      "Havayolu Filtresi (gün seçilince uygulanır)": "Airline Filter (applied when you pick a day)",
+      "Tümünü Seç": "Select all", "Temizle": "Clear", "⭐ Fav Ekle": "⭐ Add Favourite", "Uçuş Ara": "Search Flights",
+      "ℹ️ Fiyatlar anlık olarak değişebilir. Kesin fiyatı bilet sitesinde kontrol et.": "ℹ️ Prices can change at any moment. Check the final price on the booking site.",
+      "Sadece Direkt Uçuşlar": "Direct Flights Only", "En Ucuz": "Cheapest", "En Hızlı": "Fastest", "Kalkış Saatinde (Erken)": "Departure Time (Earliest)",
+      "Arama yapmak için Uçuş Ara butonuna dokun veya yukarıdan bir favori rota seç.": "Tap Search Flights to start, or pick a favourite route above.",
+      "🔔 Fiyat alarmı": "🔔 Price alert", "Hangi günler izlensin": "Days to watch",
+      "Önümüzdeki 30 gün": "Next 30 days", "Önümüzdeki 60 gün": "Next 60 days", "Önümüzdeki 90 gün": "Next 90 days",
+      "Bu fiyata inince haber ver (TL)": "Notify me at this price (TL)", "Limit fiyat": "Price limit",
+      "Varsayılan: günde 1 kez, sabah 09:00 civarında taranır. Gün içinde yapılan bir aramada fiyat limitine inerse hemen haber verilir. Fiyatlar anlık olarak değişebilir.": "Default: checked once a day, around 09:00 Türkiye time. If a search during the day finds a price within your limit, you are notified right away. Prices can change at any moment.",
+      "Alarmı Kur": "Set Alert", "Alarmı Güncelle": "Update Alert", "Alarmı Sil": "Delete Alert", "Vazgeç": "Cancel",
+      "🔔 Alarm kur": "🔔 Set alert", "Alarm kur": "Set alert", "Favoriden kaldır": "Remove favourite", "Henüz favori yok.": "No favourites yet.",
+      "az önce": "just now", "{0} dakika önce": "{0} min ago", "{0} saat önce": "{0} h ago",
+      "\"{0}\" için birden fazla havalimanı var: {1}. Listeden seç.": "\"{0}\" matches several airports: {1}. Pick one from the list.",
+      "\"{0}\" havalimanı bulunamadı.": "Airport \"{0}\" not found.",
+      "Favori kaydedilemedi.": "Could not save the favourite.", "Bu rota zaten favorilerinde ekli.": "This route is already in your favourites.",
+      "En fazla {0} favori rota eklenebilir. Önce birini ✕ ile kaldır.": "You can add up to {0} favourite routes. Remove one with ✕ first.",
+      "Bu rotanın fiyat alarmı da silinecek. Devam edilsin mi?": "The price alert for this route will be deleted too. Continue?",
+      "Rota seçildi. Taramak için Uçuş Ara'ya bas.": "Route selected. Tap Search Flights to see prices.",
+      "Worker eski sürümde. Yeni worker.js kodunu Cloudflare'e yükle.": "The Worker is outdated. Upload the new worker.js to Cloudflare.",
+      "Sunucuya ulaşılamadı. İnternetini kontrol edip tekrar dene.": "Could not reach the server. Check your connection and try again.",
+      "Sunucu hatası ({0})": "Server error ({0})",
+      "iPhone'da bildirim için: Safari'de Paylaş > Ana Ekrana Ekle de, sonra uygulamayı ana ekrandan açıp alarmı kur.": "For notifications on iPhone: in Safari tap Share > Add to Home Screen, then open the app from the Home Screen and set the alert.",
+      "Bu tarayıcı bildirim desteklemiyor. Chrome ile açmayı dene.": "This browser does not support notifications. Try Chrome.",
+      "{0}, tek yön": "{0}, one way", "Şu anki en ucuz fiyat": "Cheapest price right now",
+      "Şu anki en ucuz fiyat alınamadı: {0}": "Could not get the current cheapest price: {0}",
+      "Önümüzdeki {0} günde fiyat bulunamadı.": "No prices found for the next {0} days.",
+      "{0} uçuşu, {1} görüldü": "flight on {0}, seen {1}",
+      "Fiyat şu an zaten limitinin içinde. İlk taramada bildirim gelir.": "The price is already within your limit. You will be notified at the first check.",
+      "{0} alarmı silinir, yerine bu kurulur.": "This replaces your {0} alert.",
+      "Bir limit fiyat gir.": "Enter a price limit.",
+      "Bildirim izni verilmedi. Tarayıcının site ayarlarından bildirimlere izin ver.": "Notifications are not allowed. Allow them in your browser's site settings.",
+      "Alarm kuruluyor...": "Setting the alert...", "Alarm kuruldu. Telefonuna onay bildirimi gönderildi.": "Alert is on. A confirmation notification was sent to your phone.",
+      "Bildirim servisine bağlanılamadı, tekrar dene.": "Could not reach the notification service, try again.",
+      "Alarm silindi.": "Alert deleted.", "{0} fiyat alarmı kapanmış. Favorideki 🔔 ile yeniden kurabilirsin.": "Your {0} price alert is off. Set it again with 🔔 on the favourite.",
+      "Seçtiğin günün uçuşları saat ve havayoluyla listelenir.": "Lists that day's flights with times and airlines.",
+      "{0} günün hepsi taranır, her günün en düşük tek yön fiyatı gösterilir.": "Shows the lowest one-way price for each of the {0} days.",
+      "Kalkış, varış ve tarihi gir.": "Enter origin, destination and date.", "Kalkış ve varış aynı olamaz.": "Origin and destination cannot be the same.",
+      "Geçmiş bir tarih seçtin.": "That date is in the past.", "Dönüş tarihi gidişten önce olamaz.": "The return date cannot be before departure.",
+      "{0}: {1} günün fiyatları getiriliyor...": "{0}: getting prices for {1} days...", "{0}, {1} uçuşları getiriliyor...": "{0}: getting flights for {1}...",
+      "Bu rota ve tarihlerde fiyat bulunamadı.": "No prices found for this route and dates.",
+      "Uçuş saatlerini görmek için takvimden bir güne dokun.": "Tap a day in the calendar to see flight times.",
+      " / dönüş {0}": " / return {0}", "(fiyatlar {0} görüldü)": "(prices seen {0})", "Bu gün için uçuş bulunamadı.": "No flights found for this day.",
+      "En ucuz 5 gün": "5 cheapest days", "Uçuşları gör": "See flights",
+      "{0} günün {1} tanesinde fiyat bulundu. Tek yön, kişi başı {2}. Fiyatlar {3} görüldü.": "Prices found for {1} of {0} days. One way, per person, in {2}. Prices seen {3}.",
+      "Ucuz": "Low", "Orta": "Medium", "Pahalı": "High", "– Fiyat yok": "– No price",
+      "{0} uçuş bulundu": "{0} flights found", "Seçili filtrelere uygun uçuş yok.": "No flights match your filters.",
+      "En İyi 5 Uçuş (Fiyata Göre)": "Top 5 Flights (by Price)", "Havayolu": "Airline", "Bilete Git ↗": "Book ↗",
+      "Direkt": "Direct", "{0} Aktarma": "{0} stop(s)", "{0} dk": "{0} min", "İstanbul Havalimanı": "Istanbul Airport",
+      // Sunucudan gelen hatalar
+      "Bu siteden erişime izin yok": "Access from this site is not allowed", "Geçersiz havalimanı kodu": "Invalid airport code",
+      "Tarih bugünden sonra ve 11 ay içinde olmalı": "The date must be within the next 11 months",
+      "Dönüş tarihi gidişten önce olamaz": "The return date cannot be before departure",
+      "Aylık tarama hakkı doldu": "The monthly search limit has been reached", "Fiyat servisi cevap vermedi": "The price service did not respond",
+      "Fiyat servisi hata verdi": "The price service returned an error", "API bağlantı hatası": "API connection error",
+      "Uçuş servisi cevap vermedi": "The flight service did not respond", "Uçuş listesi alınamadı": "Could not get the flight list",
+      "Bu tarayıcının bildirim servisi desteklenmiyor": "This browser's notification service is not supported",
+      "Geçerli bir fiyat limiti gir": "Enter a valid price limit", "Alarm işlemi yapılamadı": "The alert request failed",
+      "Alarm kontenjanı şu an dolu, daha sonra tekrar dene": "Alerts are full right now, try again later",
+      "Bildirim gönderilemedi, tekrar dene": "Could not send the notification, try again",
+    };
+    const LANG = (() => {
+      try { const saved = localStorage.getItem("ra_lang"); if (saved === "tr" || saved === "en") return saved; } catch {}
+      return /^tr/i.test(navigator.language || "tr") ? "tr" : "en";
+    })();
+    const LOCALE = LANG === "en" ? "en-GB" : "tr-TR";
+    const t = (text, ...args) => (LANG === "en" && EN[text] || text).replace(/\{(\d)\}/g, (_, i) => args[i]);
+    function switchLang() {
+      try { localStorage.setItem("ra_lang", LANG === "en" ? "tr" : "en"); } catch {}
+      location.reload();
+    }
+    // Sayfadaki hazır metinleri çevirir; sonradan yazılanlar t() ile gelir
+    function translatePage() {
+      document.documentElement.lang = LANG;
+      $("langBtn").textContent = LANG === "en" ? "Türkçe" : "English";
+      if (LANG !== "en") return;
+      document.title = t(document.title);
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode, text = node.data.trim();
+        if (EN[text]) node.data = node.data.replace(text, () => EN[text]);
+      }
+      document.querySelectorAll("[placeholder]").forEach(el => { el.placeholder = t(el.placeholder); });
+    }
+
+    const MONTHS = LANG === "en"
+      ? ["January","February","March","April","May","June","July","August","September","October","November","December"]
+      : ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+    const DAYS = LANG === "en" ? ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"] : ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
 
     const $ = id => document.getElementById(id);
     const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -579,14 +696,14 @@
     function formatTime(iso) { const m = /[T ](\d{2}:\d{2})/.exec(iso || ""); return m ? m[1] : "--:--"; }
     function ago(iso) {
       const min = Math.round((Date.now() - Date.parse(iso)) / 60000);
-      if (!(min >= 1)) return "az önce";
-      return min < 60 ? `${min} dakika önce` : `${Math.round(min / 60)} saat önce`;
+      if (!(min >= 1)) return t("az önce");
+      return min < 60 ? t("{0} dakika önce", min) : t("{0} saat önce", Math.round(min / 60));
     }
-    const money = (p, cur) => p > 0 ? `${Math.round(p).toLocaleString("tr-TR")} ${!cur || cur === "TRY" ? "TL" : cur}` : "—";
+    const money = (p, cur) => p > 0 ? `${Math.round(p).toLocaleString(LOCALE)} ${!cur || cur === "TRY" ? "TL" : cur}` : "—";
 
     // ---- Havalimanı: şehir adı veya kod ----
     const norm = s => s.toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-    const airportText = code => AIRPORTS[code] ? `${AIRPORTS[code]} (${code})` : code;
+    const airportText = code => AIRPORTS[code] ? `${t(AIRPORTS[code])} (${code})` : code;
     function readAirport(id) {
       const raw = $(id).value.trim();
       const inParens = /\(([A-Za-z]{3})\)\s*$/.exec(raw);
@@ -595,14 +712,14 @@
       if (!text) return "";
       const code = text.toUpperCase();
       if (AIRPORTS[code]) return code;
-      const hits = Object.keys(AIRPORTS).filter(k => norm(AIRPORTS[k]).split(" ").some((_, i, w) => w.slice(i).join(" ").startsWith(text)));
+      const hits = Object.keys(AIRPORTS).filter(k => [AIRPORTS[k], t(AIRPORTS[k])].some(name => norm(name).split(" ").some((_, i, w) => w.slice(i).join(" ").startsWith(text))));
       if (hits.length === 1) return hits[0];
       if (hits.length > 1) {
-        showToast(`"${raw}" için birden fazla havalimanı var: ${hits.map(airportText).join(", ")}. Listeden seç.`);
+        showToast(t('"{0}" için birden fazla havalimanı var: {1}. Listeden seç.', raw, hits.map(airportText).join(", ")));
         return "";
       }
       if (/^[A-Z]{3}$/.test(code)) return code; // listede olmayan (ör. yurt dışı) kod
-      showToast(`"${raw}" havalimanı bulunamadı.`);
+      showToast(t('"{0}" havalimanı bulunamadı.', raw));
       return "";
     }
 
@@ -615,34 +732,35 @@
       } catch { return first; }
     }
     function saveFavs(favs) {
-      try { localStorage.setItem("ra_favs", JSON.stringify(favs)); } catch { showToast("Favori kaydedilemedi."); }
+      try { localStorage.setItem("ra_favs", JSON.stringify(favs)); } catch { showToast(t("Favori kaydedilemedi.")); }
       renderFavs();
     }
     function renderFavs() {
       const favs = getFavs(), alarm = getAlarm();
-      $("favLimitBadge").textContent = `${favs.length} / ${MAX_FREE_FAVS} Ücretsiz`;
+      $("favLimitBadge").textContent = t("{0} / {1} Favori", favs.length, MAX_FAVS);
+      $("alarmBadge").textContent = t("🔔 {0} / 1 Alarm", alarm ? 1 : 0);
       $("favList").innerHTML = favs.length === 0
-        ? `<span class="fav-empty">Henüz favori yok.</span>`
+        ? `<span class="fav-empty">${t("Henüz favori yok.")}</span>`
         : favs.map((f, i) => `
           <span class="fav-chip" onclick="useFav('${f.origin}','${f.dest}')">${f.origin} → ${f.dest}
             ${sameRoute(alarm, f)
               ? `<button class="fav-bell on" onclick="event.stopPropagation(); openAlarm('${f.origin}','${f.dest}')">🔔 ${money(alarm.limit)}</button>`
-              : `<button class="fav-bell" onclick="event.stopPropagation(); openAlarm('${f.origin}','${f.dest}')">🔔 Alarm kur</button>`}
-            <span class="fav-del" onclick="event.stopPropagation(); removeFav(${i})">✕</span>
+              : `<button class="fav-bell" onclick="event.stopPropagation(); openAlarm('${f.origin}','${f.dest}')" aria-label="${t("Alarm kur")}">${alarm ? "🔔" : t("🔔 Alarm kur")}</button>`}
+            <span class="fav-del" role="button" aria-label="${t("Favoriden kaldır")}" onclick="event.stopPropagation(); removeFav(${i})">✕</span>
           </span>`).join("");
     }
     function addFavorite() {
       const origin = readAirport("origin"), dest = origin && readAirport("dest");
       if (!origin || !dest) return;
       const favs = getFavs();
-      if (favs.some(f => f.origin === origin && f.dest === dest)) return showToast("Bu rota zaten favorilerinde ekli.");
-      if (favs.length >= MAX_FREE_FAVS) return showToast(`Ücretsiz planda ${MAX_FREE_FAVS} favori rota eklenebilir. Önce mevcut favoriyi ✕ ile kaldır.`);
+      if (favs.some(f => f.origin === origin && f.dest === dest)) return showToast(t("Bu rota zaten favorilerinde ekli."));
+      if (favs.length >= MAX_FAVS) return showToast(t("En fazla {0} favori rota eklenebilir. Önce birini ✕ ile kaldır.", MAX_FAVS));
       saveFavs([...favs, { origin, dest }]);
     }
     async function removeFav(i) {
       const favs = getFavs(), [gone] = favs.splice(i, 1);
       if (sameRoute(getAlarm(), gone)) {
-        if (!confirm("Bu rotanın fiyat alarmı da silinecek. Devam edilsin mi?")) return;
+        if (!confirm(t("Bu rotanın fiyat alarmı da silinecek. Devam edilsin mi?"))) return;
         try { await dropAlarm(); } catch (err) { return showToast(err.message); }
       }
       saveFavs(favs);
@@ -650,11 +768,11 @@
     function useFav(origin, dest) {
       $("origin").value = airportText(origin);
       $("dest").value = airportText(dest);
-      showToast("Rota seçildi. Taramak için Uçuş Ara'ya bas.", true);
+      showToast(t("Rota seçildi. Taramak için Uçuş Ara'ya bas."), true);
     }
 
     // ---- Fiyat alarmı (cihaz başına 1 alarm) ----
-    const OLD_WORKER = "Worker eski sürümde. Yeni worker.js kodunu Cloudflare'e yükle.";
+    const OLD_WORKER = t("Worker eski sürümde. Yeni worker.js kodunu Cloudflare'e yükle.");
     const pushReady = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
     const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     const sameRoute = (a, b) => !!a && !!b && a.origin === b.origin && a.dest === b.dest;
@@ -678,10 +796,10 @@
         res = await fetch(`${WORKER_URL}/?mode=${mode}`, body && {
           method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
         });
-      } catch { throw new Error("Sunucuya ulaşılamadı. İnternetini kontrol edip tekrar dene."); }
+      } catch { throw new Error(t("Sunucuya ulaşılamadı. İnternetini kontrol edip tekrar dene.")); }
       const json = await res.json().catch(() => ({}));
       if (/Eksik parametre|Yalnızca GET desteklenir/.test(json.error || "")) throw new Error(OLD_WORKER);
-      if (!res.ok) throw new Error(json.error || `Sunucu hatası (${res.status})`);
+      if (!res.ok) throw new Error(json.error ? t(json.error) : t("Sunucu hatası ({0})", res.status));
       return json;
     }
     async function currentSubscription() {
@@ -691,14 +809,14 @@
 
     function openAlarm(origin, dest) {
       if (isIos && !pushReady)
-        return showToast("iPhone'da bildirim için: Safari'de Paylaş > Ana Ekrana Ekle de, sonra uygulamayı ana ekrandan açıp alarmı kur.", true);
-      if (!pushReady) return showToast("Bu tarayıcı bildirim desteklemiyor. Chrome ile açmayı dene.");
+        return showToast(t("iPhone'da bildirim için: Safari'de Paylaş > Ana Ekrana Ekle de, sonra uygulamayı ana ekrandan açıp alarmı kur."), true);
+      if (!pushReady) return showToast(t("Bu tarayıcı bildirim desteklemiyor. Chrome ile açmayı dene."));
       const old = getAlarm(), same = sameRoute(old, { origin, dest });
       const draft = alarmDraft = { origin, dest, data: null };
-      $("alarmRoute").textContent = `${airportText(origin)} → ${airportText(dest)}, tek yön`;
+      $("alarmRoute").textContent = t("{0}, tek yön", `${airportText(origin)} → ${airportText(dest)}`);
       $("alarmDays").value = same ? old.days : 90;
-      $("alarmLimit").value = same ? old.limit.toLocaleString("tr-TR") : "";
-      $("alarmSave").textContent = same ? "Alarmı Güncelle" : "Alarmı Kur";
+      $("alarmLimit").value = same ? old.limit.toLocaleString(LOCALE) : "";
+      $("alarmSave").textContent = t(same ? "Alarmı Güncelle" : "Alarmı Kur");
       $("alarmSave").disabled = false;
       $("alarmDelete").style.display = same ? "" : "none";
       renderAlarmNow();
@@ -712,7 +830,7 @@
       alarmApi("push-key").then(json => { draft.key = json.key; }).catch(() => {});
     }
 
-    const readLimit = () => Number($("alarmLimit").value.split(",")[0].replace(/\D/g, ""));
+    const readLimit = () => Number($("alarmLimit").value.replace(/[.,]\d{1,2}$/, "").replace(/\D/g, "")); // 1.200, 1,200 ve 1.200,50 yazılabilir
     function cheapestIn(days) {
       const last = addDays(toIso(new Date()), days - 1);
       return alarmDraft.data.filter(d => d.date <= last).reduce((min, d) => !min || d.price < min.price ? d : min, null);
@@ -725,34 +843,34 @@
       const box = $("alarmNow"), days = Number($("alarmDays").value), limit = readLimit();
       const old = getAlarm();
       let best = null;
-      if (!alarmDraft.data) box.innerHTML = `<small>Şu anki en ucuz fiyat</small><span class="spinner"></span>`;
-      else if (alarmDraft.error) box.innerHTML = `<small>Şu anki en ucuz fiyat alınamadı: ${esc(alarmDraft.error)}</small>`;
-      else if (!(best = cheapestIn(days))) box.innerHTML = `<small>Önümüzdeki ${days} günde fiyat bulunamadı.</small>`;
-      else box.innerHTML = `<small>Şu anki en ucuz fiyat</small><b>${money(best.price, best.currency)}</b><small>${niceDate(best.date)} uçuşu, ${ago(alarmDraft.fetchedAt)} görüldü</small>`;
+      if (!alarmDraft.data) box.innerHTML = `<small>${t("Şu anki en ucuz fiyat")}</small><span class="spinner"></span>`;
+      else if (alarmDraft.error) box.innerHTML = `<small>${esc(t("Şu anki en ucuz fiyat alınamadı: {0}", alarmDraft.error))}</small>`;
+      else if (!(best = cheapestIn(days))) box.innerHTML = `<small>${t("Önümüzdeki {0} günde fiyat bulunamadı.", days)}</small>`;
+      else box.innerHTML = `<small>${t("Şu anki en ucuz fiyat")}</small><b>${money(best.price, best.currency)}</b><small>${t("{0} uçuşu, {1} görüldü", niceDate(best.date), ago(alarmDraft.fetchedAt))}</small>`;
 
-      if (best && limit >= best.price) alarmMsg("Fiyat şu an zaten bu limitin altında. İlk taramada bildirim gelir.");
-      else if (old && !sameRoute(old, alarmDraft)) alarmMsg(`${old.origin} → ${old.dest} alarmı silinir, yerine bu kurulur.`);
-      else alarmMsg("Rota her sabah 09:00 civarında bir kez taranır.");
+      if (best && limit >= best.price) alarmMsg(t("Fiyat şu an zaten limitinin içinde. İlk taramada bildirim gelir."));
+      else if (old && !sameRoute(old, alarmDraft)) alarmMsg(t("{0} alarmı silinir, yerine bu kurulur.", `${old.origin} → ${old.dest}`));
+      else alarmMsg("");
     }
 
     async function saveAlarm() {
       const draft = alarmDraft, limit = readLimit(), days = Number($("alarmDays").value);
-      if (!(limit >= 1 && limit <= 1000000)) return alarmMsg("Bir limit fiyat gir.", true);
+      if (!(limit >= 1 && limit <= 1000000)) return alarmMsg(t("Bir limit fiyat gir."), true);
       $("alarmSave").disabled = true;
       try {
         if (await Notification.requestPermission() !== "granted")
-          throw new Error("Bildirim izni verilmedi. Tarayıcının site ayarlarından bildirimlere izin ver.");
-        alarmMsg("Alarm kuruluyor...");
+          throw new Error(t("Bildirim izni verilmedi. Tarayıcının site ayarlarından bildirimlere izin ver."));
+        alarmMsg(t("Alarm kuruluyor..."));
         const key = draft.key || (await alarmApi("push-key")).key;
         await navigator.serviceWorker.register("sw.js");
         const reg = await navigator.serviceWorker.ready;
         const subscription = await subscribePush(reg, key);
-        await alarmApi("alarm", { subscription, origin: draft.origin, dest: draft.dest, days, limit });
+        await alarmApi("alarm", { subscription, origin: draft.origin, dest: draft.dest, days, limit, lang: LANG });
         setAlarm({ origin: draft.origin, dest: draft.dest, days, limit });
         $("alarmBox").close();
-        showToast("Alarm kuruldu. Telefonuna onay bildirimi gönderildi.", true);
+        showToast(t("Alarm kuruldu. Telefonuna onay bildirimi gönderildi."), true);
       } catch (err) {
-        alarmMsg(err.name === "AbortError" ? "Bildirim servisine bağlanılamadı, tekrar dene." : err.message, true);
+        alarmMsg(err.name === "AbortError" ? t("Bildirim servisine bağlanılamadı, tekrar dene.") : err.message, true);
       } finally {
         $("alarmSave").disabled = false;
       }
@@ -777,7 +895,7 @@
       try {
         await dropAlarm();
         $("alarmBox").close();
-        showToast("Alarm silindi.", true);
+        showToast(t("Alarm silindi."), true);
       } catch (err) { alarmMsg(err.message, true); }
     }
     // Açılışta alarmın sunucuda hâlâ durduğunu doğrular
@@ -787,10 +905,10 @@
       try {
         const sub = await currentSubscription();
         const on = sub && Notification.permission === "granted";
-        const { alarm } = on ? await alarmApi("alarm-durum", { endpoint: sub.endpoint }) : { alarm: null };
+        const { alarm } = on ? await alarmApi("alarm-durum", { endpoint: sub.endpoint, lang: LANG }) : { alarm: null };
         if (alarm) return setAlarm(alarm);
         setAlarm(null);
-        showToast(`${local.origin} → ${local.dest} fiyat alarmı kapanmış. Favorideki 🔔 ile yeniden kurabilirsin.`);
+        showToast(t("{0} fiyat alarmı kapanmış. Favorideki 🔔 ile yeniden kurabilirsin.", `${local.origin} → ${local.dest}`));
       } catch {} // bağlantı yoksa bir sonraki açılışta bakılır
     }
 
@@ -818,8 +936,8 @@
       document.querySelectorAll(".span-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.span) === span));
       $("returnDate").disabled = span !== 0;
       $("modeHint").innerHTML = span === 0
-        ? "Seçtiğin günün uçuşları saat ve havayoluyla listelenir."
-        : `<b>${span} günün hepsi</b> taranır, her günün en düşük tek yön fiyatı gösterilir.`;
+        ? t("Seçtiğin günün uçuşları saat ve havayoluyla listelenir.")
+        : t("{0} günün hepsi taranır, her günün en düşük tek yön fiyatı gösterilir.", span);
     }
 
     // ---- Sunucu ----
@@ -834,14 +952,14 @@
       try {
         const res = await fetch(`${WORKER_URL}/?${qs}`);
         json = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(json.error || `Sunucu hatası (${res.status})`);
+        if (!res.ok) throw new Error(json.error ? t(json.error) : t("Sunucu hatası ({0})", res.status));
         if (params.mode === "calendar" && json.days === undefined)
           throw new Error(OLD_WORKER);
       } catch (err) {
-        setBadge("err", "Bağlantı sorunu");
-        throw err instanceof TypeError ? new Error("Sunucuya ulaşılamadı. İnternetini kontrol edip tekrar dene.") : err;
+        setBadge("err", t("Bağlantı sorunu"));
+        throw err instanceof TypeError ? new Error(t("Sunucuya ulaşılamadı. İnternetini kontrol edip tekrar dene.")) : err;
       }
-      setBadge("", "Bağlandı");
+      setBadge("", t("Bağlandı"));
       if (json.count > 0 && json.fetchedAt) {
         try {
           Object.keys(localStorage).filter(k => k.startsWith("ra5_")).forEach(k => {
@@ -860,20 +978,20 @@
 
     function clearFlights() {
       allFlights = [];
-      ["filtersBar", "top5Container", "dayTitle"].forEach(id => { $(id).style.display = "none"; });
+      ["filtersBar", "top5Container", "dayTitle", "priceNote"].forEach(id => { $(id).style.display = "none"; });
     }
 
     async function runSearch() {
       const origin = readAirport("origin"), dest = origin && readAirport("dest");
       const date = $("date").value;
       if (!origin || !dest || !date) {
-        if (!$("origin").value.trim() || !$("dest").value.trim() || !date) showToast("Kalkış, varış ve tarihi gir.");
+        if (!$("origin").value.trim() || !$("dest").value.trim() || !date) showToast(t("Kalkış, varış ve tarihi gir."));
         return;
       }
-      if (origin === dest) return showToast("Kalkış ve varış aynı olamaz.");
-      if (date < toIso(new Date())) return showToast("Geçmiş bir tarih seçtin.");
+      if (origin === dest) return showToast(t("Kalkış ve varış aynı olamaz."));
+      if (date < toIso(new Date())) return showToast(t("Geçmiş bir tarih seçtin."));
       const returnDate = currentSpan === 0 ? $("returnDate").value : "";
-      if (returnDate && returnDate < date) return showToast("Dönüş tarihi gidişten önce olamaz.");
+      if (returnDate && returnDate < date) return showToast(t("Dönüş tarihi gidişten önce olamaz."));
       $("origin").value = airportText(origin);
       $("dest").value = airportText(dest);
 
@@ -885,17 +1003,18 @@
       const no = ++searchNo, span = currentSpan;
       clearFlights();
       $("searchBtn").disabled = true;
-      $("output").innerHTML = loading(`${origin} → ${dest}: ${span} günün fiyatları getiriliyor...`);
+      $("output").innerHTML = loading(t("{0}: {1} günün fiyatları getiriliyor...", `${origin} → ${dest}`, span));
       try {
         const json = await callApi({ mode: "calendar", origin, dest, date, days: span });
         if (no !== searchNo) return;
         if (!json.data || !json.data.length) {
-          $("output").innerHTML = status("Bu rota ve tarihlerde fiyat bulunamadı.");
+          $("output").innerHTML = status(t("Bu rota ve tarihlerde fiyat bulunamadı."));
           return;
         }
         calendar = { origin, dest, start: date, span, data: json.data, fetchedAt: json.fetchedAt };
         renderCalendar();
-        $("output").innerHTML = status("Uçuş saatlerini görmek için takvimden bir güne dokun.");
+        $("priceNote").style.display = "block";
+        $("output").innerHTML = status(t("Uçuş saatlerini görmek için takvimden bir güne dokun."));
       } catch (err) {
         if (no === searchNo) $("output").innerHTML = status(esc(err.message), true);
       } finally {
@@ -907,20 +1026,21 @@
       const no = ++searchNo;
       clearFlights();
       $("searchBtn").disabled = true;
-      $("output").innerHTML = loading(`${origin} → ${dest}, ${niceDate(date)} uçuşları getiriliyor...`);
+      $("output").innerHTML = loading(t("{0}, {1} uçuşları getiriliyor...", `${origin} → ${dest}`, niceDate(date)));
       try {
         const params = { origin, dest, date };
         if (returnDate) params.return = returnDate;
         const json = await callApi(params);
         if (no !== searchNo) return;
         allFlights = Array.isArray(json.data) ? json.data : [];
-        $("dayTitle").textContent = `${origin} → ${dest}, ${niceDate(date)}${returnDate ? " / dönüş " + niceDate(returnDate) : ""} (fiyatlar ${ago(json.fetchedAt)} görüldü)`;
+        $("dayTitle").textContent = `${origin} → ${dest}, ${niceDate(date)}${returnDate ? t(" / dönüş {0}", niceDate(returnDate)) : ""} ${t("(fiyatlar {0} görüldü)", ago(json.fetchedAt))}`;
         $("dayTitle").style.display = "block";
         renderAirlineChips();
         if (!allFlights.length) {
-          $("output").innerHTML = status("Bu gün için uçuş bulunamadı.");
+          $("output").innerHTML = status(t("Bu gün için uçuş bulunamadı."));
           return;
         }
+        $("priceNote").style.display = "block";
         $("filtersBar").style.display = "flex";
         renderResults();
       } catch (err) {
@@ -965,26 +1085,26 @@
           ${list.map(iso => {
             const d = byDate.get(iso), n = Number(iso.slice(8));
             return d
-              ? `<button class="day ${color(d.price)} ${bestDates.has(iso) ? "best" : ""}" data-date="${iso}" aria-label="${niceDate(iso)}, ${money(d.price, d.currency)}"><b>${n}</b><span>${Math.round(d.price).toLocaleString("tr-TR")}</span></button>`
+              ? `<button class="day ${color(d.price)} ${bestDates.has(iso) ? "best" : ""}" data-date="${iso}" aria-label="${niceDate(iso)}, ${money(d.price, d.currency)}"><b>${n}</b><span>${Math.round(d.price).toLocaleString(LOCALE)}</span></button>`
               : `<div class="day none"><b>${n}</b><span>–</span></div>`;
           }).join("")}</div></div>`;
       }).join("");
 
       $("calendarBox").innerHTML = `
         <div class="top5-section">
-          <div class="section-title">En ucuz 5 gün</div>
+          <div class="section-title">${t("En ucuz 5 gün")}</div>
           <div class="top5-grid">${cheapest.map((d, i) => `
             <button class="top5-card" data-date="${d.date}">
               <span class="top5-rank">#${i + 1}</span>
               <span class="top5-airline">${niceDate(d.date)}</span>
               <span class="top5-price">${money(d.price, d.currency)}</span>
-              <span class="top5-link">Uçuşları gör</span>
+              <span class="top5-link">${t("Uçuşları gör")}</span>
             </button>`).join("")}</div>
         </div>
         <div class="cal-panel">
           <div class="section-title">${esc(airportText(origin))} → ${esc(airportText(dest))}</div>
-          <div class="cal-info">${span} günün ${data.length} tanesinde fiyat bulundu. Tek yön, kişi başı ${data[0].currency === "TRY" ? "TL" : esc(data[0].currency)}. Fiyatlar ${ago(fetchedAt)} görüldü, bilet sitesinde değişmiş olabilir.</div>
-          <div class="legend"><span><i class="c-low"></i>Ucuz</span><span><i class="c-mid"></i>Orta</span><span><i class="c-high"></i>Pahalı</span><span>– Fiyat yok</span></div>
+          <div class="cal-info">${t("{0} günün {1} tanesinde fiyat bulundu. Tek yön, kişi başı {2}. Fiyatlar {3} görüldü.", span, data.length, data[0].currency === "TRY" ? "TL" : esc(data[0].currency), ago(fetchedAt))}</div>
+          <div class="legend"><span><i class="c-low"></i>${t("Ucuz")}</span><span><i class="c-mid"></i>${t("Orta")}</span><span><i class="c-high"></i>${t("Pahalı")}</span><span>${t("– Fiyat yok")}</span></div>
           <div class="months">${monthHtml}</div>
         </div>`;
       $("calendarBox").style.display = "block";
@@ -1001,10 +1121,10 @@
         : sortBy === "time" ? String(a.departAt || "").localeCompare(String(b.departAt || ""))
         : byPrice(a, b));
 
-      $("resultCount").textContent = `${filtered.length} uçuş bulundu`;
+      $("resultCount").textContent = t("{0} uçuş bulundu", filtered.length);
       if (!filtered.length) {
         $("top5Container").style.display = "none";
-        $("output").innerHTML = status("Seçili filtrelere uygun uçuş yok.");
+        $("output").innerHTML = status(t("Seçili filtrelere uygun uçuş yok."));
         return;
       }
 
@@ -1012,14 +1132,14 @@
       $("top5Container").style.display = "block";
       $("top5Container").innerHTML = `
         <div class="top5-section">
-          <div class="section-title">En İyi 5 Uçuş (Fiyata Göre)</div>
+          <div class="section-title">${t("En İyi 5 Uçuş (Fiyata Göre)")}</div>
           <div class="top5-grid">${[...filtered].sort(byPrice).slice(0, 5).map((f, i) => `
             <div class="top5-card">
               <div class="top5-rank">#${i + 1}</div>
-              <div class="top5-airline">${esc(f.airline || "Havayolu")}</div>
+              <div class="top5-airline">${esc(f.airline || t("Havayolu"))}</div>
               <div class="top5-date">${niceDate(f.departureDate)} • ${formatTime(f.departAt)}</div>
               <div class="top5-price">${money(f.price, f.currency)}</div>
-              ${link(f, "top5-link", "Bilete Git ↗")}
+              ${link(f, "top5-link", t("Bilete Git ↗"))}
             </div>`).join("")}</div>
         </div>`;
 
@@ -1027,22 +1147,22 @@
       const minDur = Math.min(...filtered.map(f => num(f.totalDurationMinutes, Infinity)));
       $("output").innerHTML = filtered.map(f => {
         const leg = f.legs && f.legs[0] ? f.legs[0] : {};
-        const stops = f.stops === 0 ? `<span class="badge badge-direct">Direkt</span>` : f.stops > 0 ? `<span class="badge">${Number(f.stops)} Aktarma</span>` : "";
+        const stops = f.stops === 0 ? `<span class="badge badge-direct">${t("Direkt")}</span>` : f.stops > 0 ? `<span class="badge">${t("{0} Aktarma", Number(f.stops))}</span>` : "";
         return `
           <div class="flight-card">
             <div>
-              <div class="airline-name">${esc(f.airline || "Havayolu")} <span style="color:var(--muted);font-weight:500;font-size:0.82rem;">${esc((f.flightNumbers || []).join(", "))}</span></div>
+              <div class="airline-name">${esc(f.airline || t("Havayolu"))} <span style="color:var(--muted);font-weight:500;font-size:0.82rem;">${esc((f.flightNumbers || []).join(", "))}</span></div>
               <div class="flight-meta">${niceDate(f.departureDate)}${leg.aircraft ? " • " + esc(leg.aircraft) : ""}</div>
               <div class="badges">
-                ${f.price === minPrice ? `<span class="badge badge-cheapest">En Ucuz</span>` : ""}
-                ${f.totalDurationMinutes === minDur ? `<span class="badge badge-fastest">En Hızlı</span>` : ""}
+                ${f.price === minPrice ? `<span class="badge badge-cheapest">${t("En Ucuz")}</span>` : ""}
+                ${f.totalDurationMinutes === minDur ? `<span class="badge badge-fastest">${t("En Hızlı")}</span>` : ""}
                 ${stops}
               </div>
             </div>
             <div class="route-times">
               <div><div class="time">${formatTime(f.departAt)}</div><div class="code">${esc(f.departAirport || f.origin)}</div></div>
               <div class="duration-line">
-                <div class="duration-text">${esc(f.duration || (f.totalDurationMinutes ? f.totalDurationMinutes + " dk" : ""))}</div>
+                <div class="duration-text">${esc(f.duration || (f.totalDurationMinutes ? t("{0} dk", f.totalDurationMinutes) : ""))}</div>
                 <div class="line"></div>
               </div>
               <div><div class="time">${formatTime(f.arriveAt)}</div><div class="code">${esc(f.arriveAirport || f.destination)}</div></div>
@@ -1056,6 +1176,7 @@
     }
 
     // ---- Başlangıç ----
+    translatePage();
     $("airports").innerHTML = Object.keys(AIRPORTS).map(c => `<option value="${esc(airportText(c))}"></option>`).join("");
     $("origin").value = airportText("SAW");
     $("dest").value = airportText("SZF");
