@@ -1512,7 +1512,7 @@
         const json = await callApi({ origin, dest, date });
         if (no !== searchNo) return;
         setTimeout(loadQuota, 2000); // TEST
-        allFlights = Array.isArray(json.data) ? json.data : [];
+        allFlights = (Array.isArray(json.data) ? json.data : []).filter(f => !(f.stops > 1)); // 2 ve daha çok aktarmalı uçuş gösterilmez
         $("dayTitle").textContent = `${origin} → ${dest}, ${niceDate(date)} ${t("(fiyatlar {0} görüldü)", ago(json.fetchedAt))}`;
         $("dayTitle").style.display = "block";
         renderAirlineChips();
