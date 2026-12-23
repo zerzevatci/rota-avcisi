@@ -541,6 +541,7 @@
 
       <div class="actions-row">
         <div class="btn-group">
+          <small id="quotaLeft" style="align-self:center;color:var(--muted);font-size:0.74rem;"></small><!-- TEST: yayına geçince loadQuota ile birlikte sil -->
           <button class="btn-fav" onclick="addFavorite()">⭐ Fav Ekle</button>
           <button id="searchBtn" class="btn-search" onclick="runSearch()">Uçuş Ara</button>
         </div>
@@ -790,6 +791,7 @@
       "Bu tablodaki en ucuz gidiş-dönüş bu.": "This is the cheapest round trip in the table.",
       "En ucuzu {0}: {1}": "Cheapest {0}: {1}",
       "{0} daha az ödersin.": "You would pay {0} less.",
+      "Kalan arama: {0} / {1}": "Searches left: {0} / {1}",
       // Sunucudan gelen hatalar
       "Bu siteden erişime izin yok": "Access from this site is not allowed", "Geçersiz havalimanı kodu": "Invalid airport code",
       "Tarih bugünden sonra ve 11 ay içinde olmalı": "The date must be within the next 11 months",
@@ -1311,6 +1313,14 @@
       $("priceNote").style.display = "block";
     }
 
+    // ---- TEST: bu ay kalan arama hakkı (yayına geçince bu bölüm, çağrıları ve #quotaLeft silinir) ----
+    async function loadQuota() {
+      try {
+        const { kalan, limit } = await alarmApi("kalan");
+        if (limit) $("quotaLeft").textContent = t("Kalan arama: {0} / {1}", kalan, limit);
+      } catch {}
+    }
+
     // ---- Vitrin: başkalarının aramalarında görülen fiyatlar, yeni arama harcamaz ----
     let showcase = null;
     async function loadShowcase() {
@@ -1387,6 +1397,7 @@
       try {
         const json = await callApi(calendarParams(trip, date, currentSpan));
         if (no !== searchNo) return;
+        setTimeout(loadQuota, 2000); // TEST
         noteAlarmPrice(origin, dest, json);
         calendar = { origin, dest, json };
         refreshTable();
@@ -1436,6 +1447,7 @@
       try {
         const json = await callApi({ origin, dest, date });
         if (no !== searchNo) return;
+        setTimeout(loadQuota, 2000); // TEST
         allFlights = Array.isArray(json.data) ? json.data : [];
         $("dayTitle").textContent = `${origin} → ${dest}, ${niceDate(date)} ${t("(fiyatlar {0} görüldü)", ago(json.fetchedAt))}`;
         $("dayTitle").style.display = "block";
@@ -1607,6 +1619,7 @@
     renderAirlineChips();
     syncAlarm();
     loadShowcase();
+    loadQuota(); // TEST
 
     // Bildirimden açılınca alarmın rotasını göster: ?rota=SAW-SZF&gun=90, gidiş-dönüşte &kal=3
     const link = new URLSearchParams(location.search);
