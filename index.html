@@ -646,6 +646,12 @@
     // Listede olmayan havayolu Google'da açılır. Anlaşma yapılınca ortaklık kodu buraya eklenir.
     const AIRLINE_SITES = {
       "Pegasus": ["Pegasus'ta aç ↗", f => `https://web.flypgs.com/booking?language=${LANG}&adultCount=1&departurePort=${f.origin}&arrivalPort=${f.dest}&currency=TRY&dateOption=1&departureDate=${f.date}${f.back ? `&returnDate=${f.back}` : ""}`],
+      // THY uçuş numarası ister: yalnızca aktarmasız uçuşta kurulur, gidiş ve dönüş ayrı ayrı açılır
+      "Turkish Airlines": ["Türk Hava Yolları'nda aç ↗", f => {
+        const no = (f.numbers.length === 1 && /^TK ?(\d{1,4})$/.exec(f.numbers[0]) || [])[1];
+        const [y, m, d] = f.date.split("-");
+        return no ? `https://www.turkishairlines.com/en-tr/flights/booking/deeplinkprofile/?D=1&dom=1&cur=TRY&f0=TK${no}&dep=${f.origin}&dst=${f.dest}&depd=${d}${m}${y.slice(2)}&pas=A%3A1&so0=0&cc=ECONOMY` : "";
+      }],
       "SunExpress": ["SunExpress'te aç ↗", f => {
         const leg = (n, from, to, date) => `origin${n}=${from}&destination${n}=${to}&departure${n}=${date}&adt${n}=1&chd${n}=0&inf${n}=0&`;
         return `https://www.sunexpress.com/tr-tr/booking/select/?${leg(1, f.origin, f.dest, f.date)}${f.back ? leg(2, f.dest, f.origin, f.back) : ""}currency=TRY`;
@@ -770,6 +776,7 @@
       "En İyi 5 Uçuş (Fiyata Göre)": "Top 5 Flights (by Price)",
       "Havayolu": "Airline",
       "Pegasus'ta aç ↗": "Open on Pegasus ↗",
+      "Türk Hava Yolları'nda aç ↗": "Open on Turkish Airlines ↗",
       "SunExpress'te aç ↗": "Open on SunExpress ↗",
       "Bildirimden sonra fiyat değişti: {0} → {1}": "Price changed since the alert: {0} → {1}",
       "Bildirimden sonra fiyat daha da düştü: {0} → {1}": "Price dropped further since the alert: {0} → {1}",
@@ -1623,10 +1630,15 @@
       }
 
       const link = (f, cls) => {
-        const site = AIRLINE_SITES[f.airline], google = safeUrl(f.googleFlightsUrl), i = allFlights.indexOf(f);
-        const a = (url, where, text, c) => `<a class="${c}" href="${esc(url)}" data-click="${i}" data-site="${where}" target="_blank" rel="noopener">${text}</a>`;
         const isOut = calendar && f.origin === calendar.origin;
-        return (site ? a(site[1]({ origin: f.origin, dest: f.destination, date: f.departureDate, back: roundTrip && isOut ? addDays(f.departureDate, stay) : "" }), "havayolu", t(site[0]), cls) : "")
+        const [label, build] = AIRLINE_SITES[f.airline] || [];
+        const site = build && build({
+          origin: f.origin, dest: f.destination, date: f.departureDate, numbers: f.flightNumbers || [],
+          back: roundTrip && isOut ? addDays(f.departureDate, stay) : "",
+        });
+        const google = safeUrl(f.googleFlightsUrl), i = allFlights.indexOf(f);
+        const a = (url, where, text, c) => `<a class="${c}" href="${esc(url)}" data-click="${i}" data-site="${where}" target="_blank" rel="noopener">${text}</a>`;
+        return (site ? a(site, "havayolu", t(label), cls) : "")
           + (google ? a(google, "google", t("Google'da aç ↗"), site ? "link-second" : cls) : "");
       };
       $("top5Container").style.display = "block";
