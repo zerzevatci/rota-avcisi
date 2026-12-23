@@ -646,6 +646,10 @@
     // Listede olmayan havayolu Google'da açılır. Anlaşma yapılınca ortaklık kodu buraya eklenir.
     const AIRLINE_SITES = {
       "Pegasus": ["Pegasus'ta aç ↗", f => `https://web.flypgs.com/booking?language=${LANG}&adultCount=1&departurePort=${f.origin}&arrivalPort=${f.dest}&currency=TRY&dateOption=1&departureDate=${f.date}${f.back ? `&returnDate=${f.back}` : ""}`],
+      "SunExpress": ["SunExpress'te aç ↗", f => {
+        const leg = (n, from, to, date) => `origin${n}=${from}&destination${n}=${to}&departure${n}=${date}&adt${n}=1&chd${n}=0&inf${n}=0&`;
+        return `https://www.sunexpress.com/tr-tr/booking/select/?${leg(1, f.origin, f.dest, f.date)}${f.back ? leg(2, f.dest, f.origin, f.back) : ""}currency=TRY`;
+      }],
     };
     const DEFAULT_AIRLINES = ["AJet", "Pegasus", "Turkish Airlines", "SunExpress"];
     const AIRPORTS = {
@@ -766,6 +770,7 @@
       "En İyi 5 Uçuş (Fiyata Göre)": "Top 5 Flights (by Price)",
       "Havayolu": "Airline",
       "Pegasus'ta aç ↗": "Open on Pegasus ↗",
+      "SunExpress'te aç ↗": "Open on SunExpress ↗",
       "Bildirimden sonra fiyat değişti: {0} → {1}": "Price changed since the alert: {0} → {1}",
       "Bildirimden sonra fiyat daha da düştü: {0} → {1}": "Price dropped further since the alert: {0} → {1}",
       "Google'da aç ↗": "Open on Google ↗",
