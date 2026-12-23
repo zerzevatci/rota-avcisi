@@ -404,6 +404,13 @@
     }
     .day b { font-size: 0.72rem; font-weight: 600; color: #475569; }
     .day span { font-size: 0.74rem; font-weight: 800; }
+    .day .day-top { display: flex; align-items: center; gap: 3px; }
+    .day small { font-size: 0.62rem; font-weight: 600; color: #475569; line-height: 1.2; }
+    .day i { font-style: normal; font-size: 0.5rem; font-weight: 800; line-height: 1; padding: 2px; border-radius: 3px; color: #fff; background: #475569; }
+    .day i.PC { background: #fdc82f; color: #1f2937; }
+    .day i.TK { background: #c8102e; }
+    .day i.VF { background: #1d4ed8; }
+    .day i.XQ { background: #c2410c; }
     .day.none { cursor: default; }
     .day.none b { color: #94a3b8; }
     .c-low { background: #a7f3d0; }
@@ -1521,6 +1528,7 @@
           return;
         }
         showPriceNote(json);
+        markDay(date);
         $("filtersBar").style.display = "flex";
         renderResults();
       } catch (err) {
@@ -1545,6 +1553,27 @@
       const b = e.target.closest("button[data-date]");
       if (b) pickDay(b.dataset.date);
     });
+
+    // Takvim yalnızca fiyat verir; saat ve havayolu simgesi, uçuş listesi daha önce açılmış ve fiyatı aynı kalmış günlerde çıkar
+    function dayInner(d) {
+      const mark = roundTrip ? null : d.time ? d : seenFlight(calendar.origin, calendar.dest, d);
+      return `<span class="day-top"><b>${Number(d.date.slice(8))}</b>${mark ? `<i class="${esc(mark.code)}">${esc(mark.code)}</i>` : ""}</span><span>${Math.round(d.price).toLocaleString(LOCALE)}</span>${mark ? `<small>${esc(mark.time)}</small>` : ""}`;
+    }
+    function seenFlight(origin, dest, d) {
+      try {
+        const json = JSON.parse(localStorage.getItem("ra5_" + new URLSearchParams({ origin, dest, date: d.date })));
+        if (!json || Date.now() - Date.parse(json.fetchedAt) >= CACHE_MS) return null;
+        const best = cheapestOf(json.data.filter(f => f.price > 0 && !(f.stops > 1)));
+        const code = ((best.flightNumbers || [])[0] || "").slice(0, 2), time = (best.departAt || "").slice(11, 16);
+        return best.price === d.price && code && time ? { code, time } : null;
+      } catch { return null; }
+    }
+    // Listesi açılan günün saati ve simgesi takvime hemen yazılır
+    function markDay(date) {
+      const cell = document.querySelector(`.months [data-date="${date}"]`);
+      const d = !roundTrip && calendar && calendar.json.data.find(x => x.date === date);
+      if (cell && d) cell.innerHTML = dayInner(d);
+    }
 
     function renderCalendar() {
       const { origin, dest, json } = calendar, { fetchedAt, trend } = json;
@@ -1573,7 +1602,7 @@
           ${list.map(iso => {
             const d = byDate.get(iso), n = Number(iso.slice(8));
             return d
-              ? `<button class="day ${color(d.price)} ${bestDates.has(iso) ? "best" : ""}" data-date="${iso}" aria-label="${niceDate(iso)}, ${money(d.price, d.currency)}"><b>${n}</b><span>${Math.round(d.price).toLocaleString(LOCALE)}</span></button>`
+              ? `<button class="day ${color(d.price)} ${bestDates.has(iso) ? "best" : ""}" data-date="${iso}" aria-label="${niceDate(iso)}, ${money(d.price, d.currency)}">${dayInner(d)}</button>`
               : `<div class="day none"><b>${n}</b><span>–</span></div>`;
           }).join("")}</div></div>`;
       }).join("");
