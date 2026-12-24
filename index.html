@@ -474,7 +474,7 @@
       <div class="brand">
         <div class="brand-icon">✈</div>
         <div>
-          <h1>Rota Avcısı TR</h1>
+          <h1 onclick="titleTap()">Rota Avcısı TR</h1>
           <p>180 güne kadar her günün en ucuz fiyatı</p>
         </div>
       </div>
@@ -649,6 +649,20 @@
     <div class="alarm-actions">
       <button id="moveBtn" class="btn-search">Alarmı bu rotaya taşı</button>
       <button class="btn-plain" onclick="$('moveBox').close()">Vazgeç</button>
+    </div>
+  </dialog>
+
+  <!-- Yalnızca yönetici için: başlığa art arda 5 kez dokununca açılır -->
+  <dialog id="adminBox" class="alarm-box" aria-labelledby="adminTitle">
+    <h2 id="adminTitle">⚙️ Yönetim düğmesini göster</h2>
+    <div class="field" style="margin-top:10px;">
+      <label for="adminInput">Yönetim bağlantısını yapıştır</label>
+      <input id="adminInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    </div>
+    <div id="adminMsg" class="alarm-msg bad" role="status"></div>
+    <div class="alarm-actions">
+      <button class="btn-search" onclick="saveAdminLink()">Kaydet</button>
+      <button class="btn-plain" onclick="$('adminBox').close()">Vazgeç</button>
     </div>
   </dialog>
 
@@ -1408,6 +1422,25 @@
         $("adminLink").href = `${WORKER_URL}/?mode=yonetim&anahtar=${encodeURIComponent(key)}`;
         $("adminLink").style.display = "";
       } catch {}
+    }
+
+    // Siteye bağlantıyla girilemeyen yerde (Android uygulaması) anahtar elle yapıştırılır
+    let titleTaps = [];
+    function titleTap() {
+      titleTaps = [...titleTaps.filter(at => Date.now() - at < 3000), Date.now()];
+      if (titleTaps.length < 5) return;
+      titleTaps = [];
+      $("adminInput").value = "";
+      $("adminMsg").textContent = "";
+      $("adminBox").showModal();
+    }
+    function saveAdminLink() {
+      const found = /(?:^|anahtar=|yonetim=)([a-f0-9]{32})$/.exec($("adminInput").value.trim());
+      if (!found) return void ($("adminMsg").textContent = t("Bu bir yönetim bağlantısı değil. Yönetim sayfasındaki Bağlantıyı kopyala düğmesini kullan."));
+      try { localStorage.setItem("ra_yonetim", found[1]); } catch {}
+      $("adminBox").close();
+      showAdminLink();
+      showToast(t("Yönetim düğmesi bu cihazda açıldı."), true);
     }
 
     // ---- Vitrin: başkalarının aramalarında görülen fiyatlar, yeni arama harcamaz ----
