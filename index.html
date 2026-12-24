@@ -334,6 +334,28 @@
     .top5-airline { font-size: 0.9rem; font-weight: 700; }
     .top5-date { font-size: 0.78rem; color: var(--muted); }
     .top5-price { font-size: 1.2rem; font-weight: 800; color: var(--accent); }
+    .pair-row {
+      width: 100%; display: grid; grid-template-columns: 14px 1fr 1fr auto; gap: 8px; align-items: center; text-align: left;
+      background: #fff; border: 1px solid #dbeafe; border-radius: 10px; padding: 9px 10px; margin-top: 6px;
+      font-family: inherit; color: var(--text); cursor: pointer;
+    }
+    button.pair-row:hover { border-color: var(--primary); }
+    .pair-row.mine { border-color: var(--primary); background: var(--primary-soft); }
+    .pair-row b { display: block; font-size: 0.84rem; font-weight: 700; }
+    .pair-row small { white-space: nowrap; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .pair-no { font-size: 0.78rem; font-weight: 800; color: var(--primary); }
+    .pair-total { min-width: 74px; text-align: right; font-size: 1rem; font-weight: 800; color: var(--accent); }
+    .pair-head { background: none; border-color: transparent; padding-block: 0; cursor: default; font-size: 0.74rem; font-weight: 700; color: var(--muted); }
+    .pair-head .pair-total { font-size: inherit; font-weight: inherit; color: inherit; }
+    .pair-note { margin-top: 12px; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .rt-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .rt-step { text-align: left; font-family: inherit; color: var(--text); background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px; padding: 9px 12px; cursor: pointer; }
+    .rt-step.active { border-color: var(--primary); background: var(--primary-soft); }
+    .rt-step small { display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted); }
+    .rt-step b { display: block; font-size: 0.92rem; }
+    .rt-step span { font-size: 0.86rem; font-weight: 800; color: var(--accent); }
+    .rt-total { background: var(--accent-soft); border: 1px solid #a7f3d0; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.86rem; font-weight: 600; }
+    .rt-total b { font-size: 1.05rem; color: var(--accent); }
     .since-alert { display: block; font-size: 0.78rem; font-weight: 700; line-height: 1.35; margin: 4px 0; color: var(--accent); }
     .since-alert.up { color: var(--orange); }
     .link-second { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-top: 6px; }
@@ -808,7 +830,22 @@
       "Uçuş saatlerini görmek için takvimden bir güne dokun.": "Tap a day in the calendar to see flight times.",
       "(fiyatlar {0} görüldü)": "(prices seen {0})",
       "Bu gün için uçuş bulunamadı.": "No flights found for this day.",
-      "En ucuz 5 gün": "5 cheapest days",
+      "En ucuz 6 gün": "6 cheapest days",
+      "En ucuz 6 gidiş-dönüş": "6 cheapest round trips",
+      "Gidişten {0} gün sonra dönüş, kişi başı toplam. Uçuşları görmek için bir satıra dokun.": "Returning {0} days after departure, total per person. Tap a row to see flights.",
+      "Yukarıda seçtiğin tarihler": "The dates you chose above",
+      "Toplam": "Total",
+      "Gidiş": "Outbound",
+      "Dönüş": "Return",
+      "Gün seç": "Pick a day",
+      "Gidiş-dönüş toplamı": "Round trip total",
+      "1. Gidiş gününü seç": "1. Pick your departure day",
+      "2. Dönüş gününü seç": "2. Pick your return day",
+      "Fiyatlar yalnızca gidiş uçuşu içindir.": "Prices are for the outbound flight only.",
+      "Fiyatlar yalnızca dönüş uçuşu içindir.": "Prices are for the return flight only.",
+      "Şimdi takvimden dönüş gününü seç.": "Now pick your return day in the calendar.",
+      "Önce gidiş gününü seç.": "Pick your departure day first.",
+      "Uçuşları görmek için takvimden önce gidiş, sonra dönüş gününü seç.": "To see flights, pick your departure day and then your return day in the calendar.",
       "Uçuşları gör": "See flights",
       "Ucuz": "Low",
       "Orta": "Medium",
@@ -860,15 +897,8 @@
       "Seçimin değişti. Yeni fiyatlar için Uçuş Ara'ya bas.": "Your selection changed. Tap Search Flights for new prices.",
       "Gidiş: {0}": "Outbound: {0}",
       "Dönüş: {0}": "Return: {0}",
-      "En ucuz 5 gidiş-dönüş": "5 cheapest round trips",
       "{0} günlük fiyat tablosu": "{0}-day price table",
-      "Her gün, o gün gidip {0} gün sonra dönmenin toplamıdır (iki ayrı tek yön bilet).": "Each day shows the total for leaving that day and returning {0} days later (two separate one-way tickets).",
       "{0} günün {1} tanesinde fiyat bulundu. Kişi başı {2}. Fiyatlar {3} görüldü.": "Prices found for {1} of {0} days. Per person, in {2}. Prices seen {3}.",
-      "gidiş {0} + dönüş {1}": "outbound {0} + return {1}",
-      "Seçtiğin tarihler: {0}": "Your dates: {0}",
-      "Bu tablodaki en ucuz gidiş-dönüş bu.": "This is the cheapest round trip in the table.",
-      "En ucuzu {0}: {1}": "Cheapest {0}: {1}",
-      "{0} daha az ödersin.": "You would pay {0} less.",
       "Kalan arama: {0} / {1}": "Searches left: {0} / {1}",
       // Sunucudan gelen hatalar
       "Bu siteden erişime izin yok": "Access from this site is not allowed", "Geçersiz havalimanı kodu": "Invalid airport code",
@@ -922,7 +952,7 @@
     let stay = 3;          // gidiş-dönüşte gidişten kaç gün sonra dönülecek
     let allFlights = [];
     let calendar = null;   // { origin, dest, json }: 180 günlük veri; süre, tarih ve kalış bundan kesilir
-    let selectedDay = "";
+    let picked = { step: "out", out: "", back: "" }; // gidiş-dönüşte takvimden seçilen günler
     let searchNo = 0;      // geç gelen eski cevabı yok saymak için
 
     let toastTimer;
@@ -1553,7 +1583,7 @@
     function clearResults() {
       searchNo++;
       calendar = null;
-      selectedDay = "";
+      picked = { step: "out", out: "", back: "" };
       clearFlights();
       $("calendarBox").style.display = "none";
       $("searchBtn").disabled = false;
@@ -1569,12 +1599,12 @@
         return;
       }
       searchNo++;
-      selectedDay = "";
+      picked = { step: "out", out: "", back: "" };
       clearFlights();
       $("searchBtn").disabled = false;
       const found = renderCalendar();
       if (found) showPriceNote(json);
-      $("output").innerHTML = status(t(found ? "Uçuş saatlerini görmek için takvimden bir güne dokun." : "Bu rota ve tarihlerde fiyat bulunamadı."));
+      $("output").innerHTML = status(t(!found ? "Bu rota ve tarihlerde fiyat bulunamadı." : roundTrip ? "Uçuşları görmek için takvimden önce gidiş, sonra dönüş gününü seç." : "Uçuş saatlerini görmek için takvimden bir güne dokun."));
     }
 
     async function loadDay(origin, dest, date, tabs) {
@@ -1599,7 +1629,7 @@
           return;
         }
         showPriceNote(json);
-        markDay(date);
+        markDay(origin, date);
         $("filtersBar").style.display = "flex";
         renderResults();
       } catch (err) {
@@ -1610,25 +1640,59 @@
     }
 
     // ---- Takvim ----
-    // Gidiş-dönüşte iki yönün uçuşları sekmeyle ayrılır; dönüş ancak dokununca aranır
-    function pickDay(date, back) {
-      selectedDay = date;
-      document.querySelectorAll(".day").forEach(b => b.classList.toggle("sel", b.dataset.date === date));
-      const { origin, dest } = calendar, returnDay = addDays(date, stay);
-      const tab = (isBack, text) => `<button class="trip-btn ${isBack === !!back ? "active" : ""}" onclick="pickDay('${date}', ${isBack})">${text}</button>`;
-      const tabs = roundTrip && tab(false, t("Gidiş: {0}", niceDate(date))) + tab(true, t("Dönüş: {0}", niceDate(returnDay)));
-      if (back) loadDay(dest, origin, returnDay, tabs); else loadDay(origin, dest, date, tabs);
+    // Tek yönde güne dokununca uçuşları gelir. Gidiş-dönüşte önce gidiş, sonra dönüş günü seçilir (picked);
+    // uçuşlar ancak ikisi de seçilince aranır, dönüşünkiler kendi sekmesine dokununca.
+    function pickDay(date) {
+      if (!roundTrip) {
+        document.querySelectorAll(".day").forEach(b => b.classList.toggle("sel", b.dataset.date === date));
+        loadDay(calendar.origin, calendar.dest, date);
+        return $("output").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      if (picked.step === "back") return pickPair(picked.out, date);
+      searchNo++;
+      clearFlights();
+      $("searchBtn").disabled = false;
+      picked = { step: "back", out: date, back: "" };
+      renderCalendar();
+      $("output").innerHTML = status(t("Şimdi takvimden dönüş gününü seç."));
+      document.querySelector(".cal-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    function pickPair(out, back) {
+      picked = { step: "back", out, back };
+      renderCalendar();
+      showLeg(false);
       $("output").scrollIntoView({ behavior: "smooth", block: "center" });
     }
+    function showLeg(isBack) {
+      const { origin, dest } = calendar, { out, back } = picked;
+      const tab = (b, text) => `<button class="trip-btn ${b === isBack ? "active" : ""}" onclick="showLeg(${b})">${text}</button>`;
+      const tabs = tab(false, t("Gidiş: {0}", niceDate(out))) + tab(true, t("Dönüş: {0}", niceDate(back)));
+      if (isBack) loadDay(dest, origin, back, tabs); else loadDay(origin, dest, out, tabs);
+    }
+    // Üstteki Gidiş / Dönüş kutuları: o yönün takvimine geçer, seçimi silmez
+    function showStep(step) {
+      if (step === "back" && !picked.out) return showToast(t("Önce gidiş gününü seç."));
+      picked.step = step;
+      renderCalendar();
+    }
     $("calendarBox").addEventListener("click", e => {
-      const b = e.target.closest("button[data-date]");
-      if (b) pickDay(b.dataset.date);
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.date) pickDay(b.dataset.date);
+      else if (b.dataset.out) pickPair(b.dataset.out, b.dataset.back);
+      else if (b.dataset.step) showStep(b.dataset.step);
     });
 
     // Takvim yalnızca fiyat verir; saat ve havayolu simgesi, uçuş listesi daha önce açılmış ve fiyatı aynı kalmış günlerde çıkar
     function dayInner(d) {
-      const mark = roundTrip ? null : d.time ? d : seenFlight(calendar.origin, calendar.dest, d);
+      const { from, to } = shownLeg();
+      const mark = d.time ? d : seenFlight(from, to, d);
       return `<span class="day-top"><b>${Number(d.date.slice(8))}</b>${mark ? `<i class="${esc(mark.code)}">${esc(mark.code)}</i>` : ""}</span><span>${Math.round(d.price).toLocaleString(LOCALE)}</span>${mark ? `<small>${esc(mark.time)}</small>` : ""}`;
+    }
+    // Takvimde o an görünen yön ve tek yön fiyatları
+    function shownLeg() {
+      const { origin, dest, json } = calendar;
+      return roundTrip && picked.step === "back" ? { from: dest, to: origin, data: json.back } : { from: origin, to: dest, data: json.data };
     }
     function seenFlight(origin, dest, d) {
       try {
@@ -1640,32 +1704,64 @@
       } catch { return null; }
     }
     // Listesi açılan günün saati ve simgesi takvime hemen yazılır
-    function markDay(date) {
-      const cell = document.querySelector(`.months [data-date="${date}"]`);
-      const d = !roundTrip && calendar && calendar.json.data.find(x => x.date === date);
+    function markDay(origin, date) {
+      if (!calendar || shownLeg().from !== origin) return;
+      const cell = document.querySelector(`.months [data-date="${date}"]`), d = shownLeg().data.find(x => x.date === date);
       if (cell && d) cell.innerHTML = dayInner(d);
     }
 
     function renderCalendar() {
       const { origin, dest, json } = calendar, { fetchedAt, trend } = json;
       const trip = { origin, dest, rt: roundTrip, stay }, start = $("date").value;
-      const span = Math.min(currentSpan, Math.round((parseIso(json.to) - parseIso(start)) / 86400000) + 1);
-      const data = tripRows(json, trip, start, span);
-      if (!data.length) { $("calendarBox").style.display = "none"; return false; }
+      const isBack = roundTrip && picked.step === "back";
+      // Dönüş takvimi gidiş gününden başlar ve en az 30 gün gösterir
+      const first = isBack ? picked.out : start, wanted = isBack ? Math.max(30, currentSpan) : currentSpan;
+      const span = Math.min(wanted, Math.round((parseIso(json.to) - parseIso(first)) / 86400000) + 1);
+      const leg = shownLeg(), last = addDays(first, span - 1);
+      const data = leg.data.filter(d => d.date >= first && d.date <= last);
+      if (!data.length && !isBack) { $("calendarBox").style.display = "none"; return false; }
+      const cheapest = [...data].sort((a, b) => a.price - b.price || a.date.localeCompare(b.date)).slice(0, 6);
+
+      const steps = roundTrip ? stepsHtml(json) : "";
+      const title = isBack ? "2. Dönüş gününü seç" : roundTrip ? "1. Gidiş gününü seç" : "";
+      const found = data.length ? t("{0} günün {1} tanesinde fiyat bulundu. Kişi başı {2}. Fiyatlar {3} görüldü.", span, data.length, data[0].currency === "TRY" ? "TL" : esc(data[0].currency), ago(fetchedAt)) : t("Bu rota ve tarihlerde fiyat bulunamadı.");
+      const sub = roundTrip
+        ? `<b>${esc(airportText(leg.from))} → ${esc(airportText(leg.to))}</b><br>${t(isBack ? "Fiyatlar yalnızca dönüş uçuşu içindir." : "Fiyatlar yalnızca gidiş uçuşu içindir.")} ${found}`
+        : `<b>${esc(longText(trip))}</b><br>${found}`;
+      $("calendarBox").innerHTML = (roundTrip ? pairsHtml(tripRows(json, trip, start, span), trip, start) : trendHtml(trend) + (data.length <= 6 ? "" : `
+        <div class="top5-section">
+          <div class="section-title">${t("En ucuz 6 gün")}</div>
+          <div class="top5-grid">${cheapest.map((d, i) => `
+            <button class="top5-card" data-date="${d.date}">
+              <span class="top5-rank">#${i + 1}</span>
+              <span class="top5-airline">${niceDate(d.date)}</span>
+              <span class="top5-price">${money(d.price, d.currency)}</span>
+              ${i === 0 ? sinceAlertHtml(d.price, trip, start) : ""}
+              <span class="top5-link">${t("Uçuşları gör")}</span>
+            </button>`).join("")}</div>
+        </div>`)) + `
+        <div class="cal-panel">
+          ${steps}
+          <div class="section-title" style="margin-bottom:2px;">${title ? t(title) : t("{0} günlük fiyat tablosu", span)}</div>
+          <div class="cal-info">${sub}</div>
+          <div class="legend"><span><i class="c-low"></i>${t("Ucuz")}</span><span><i class="c-mid"></i>${t("Orta")}</span><span><i class="c-high"></i>${t("Pahalı")}</span><span>${t("– Fiyat yok")}</span></div>
+          <div class="months">${monthsHtml(data, new Set(cheapest.map(d => d.date)), first, span, roundTrip ? picked[picked.step] : "")}</div>
+        </div>`;
+      $("calendarBox").style.display = "block";
+      return true;
+    }
+    function monthsHtml(data, bestDates, first, span, selected) {
       const byDate = new Map(data.map(d => [d.date, d]));
-      const cheapest = [...data].sort((a, b) => a.price - b.price || a.date.localeCompare(b.date)).slice(0, 5);
-      const bestDates = new Set(cheapest.map(d => d.date));
       const sorted = data.map(d => d.price).sort((a, b) => a - b);
       const low = sorted[Math.floor((sorted.length - 1) / 3)], high = sorted[Math.floor((sorted.length - 1) * 2 / 3)];
       const color = p => p <= low ? "c-low" : p <= high ? "c-mid" : "c-high";
-
       const months = new Map();
       for (let i = 0; i < span; i++) {
-        const iso = addDays(start, i), m = iso.slice(0, 7);
+        const iso = addDays(first, i), m = iso.slice(0, 7);
         if (!months.has(m)) months.set(m, []);
         months.get(m).push(iso);
       }
-      const monthHtml = [...months].map(([m, list]) => {
+      return [...months].map(([m, list]) => {
         const [y, mo] = m.split("-").map(Number);
         const blanks = (parseIso(list[0]).getDay() + 6) % 7;
         return `<div class="month"><h3>${MONTHS[mo - 1]} ${y}</h3><div class="month-grid">
@@ -1673,31 +1769,45 @@
           ${list.map(iso => {
             const d = byDate.get(iso), n = Number(iso.slice(8));
             return d
-              ? `<button class="day ${color(d.price)} ${bestDates.has(iso) ? "best" : ""}" data-date="${iso}" aria-label="${niceDate(iso)}, ${money(d.price, d.currency)}">${dayInner(d)}</button>`
+              ? `<button class="day ${color(d.price)} ${bestDates.has(iso) ? "best" : ""} ${iso === selected ? "sel" : ""}" data-date="${iso}" aria-label="${niceDate(iso)}, ${money(d.price, d.currency)}">${dayInner(d)}</button>`
               : `<div class="day none"><b>${n}</b><span>–</span></div>`;
           }).join("")}</div></div>`;
       }).join("");
-
-      $("calendarBox").innerHTML = (roundTrip ? pairHtml(data, trip, start) : trendHtml(trend)) + `
-        ${data.length <= 5 ? "" : `<div class="top5-section">
-          <div class="section-title">${t(roundTrip ? "En ucuz 5 gidiş-dönüş" : "En ucuz 5 gün")}</div>
-          <div class="top5-grid">${cheapest.map((d, i) => `
-            <button class="top5-card" data-date="${d.date}">
-              <span class="top5-rank">#${i + 1}</span>
-              <span class="top5-airline">${dateText(d, trip)}</span>
-              <span class="top5-price">${money(d.price, d.currency)}</span>
-              ${i === 0 ? sinceAlertHtml(d.price, trip, start) : ""}
-              <span class="top5-link">${t("Uçuşları gör")}</span>
-            </button>`).join("")}</div>
-        </div>`}
-        <div class="cal-panel">
-          <div class="section-title" style="margin-bottom:2px;">${t("{0} günlük fiyat tablosu", span)}</div>
-          <div class="cal-info"><b>${esc(longText(trip))}</b><br>${roundTrip ? t("Her gün, o gün gidip {0} gün sonra dönmenin toplamıdır (iki ayrı tek yön bilet).", stay) + " " : ""}${t("{0} günün {1} tanesinde fiyat bulundu. Kişi başı {2}. Fiyatlar {3} görüldü.", span, data.length, data[0].currency === "TRY" ? "TL" : esc(data[0].currency), ago(fetchedAt))}</div>
-          <div class="legend"><span><i class="c-low"></i>${t("Ucuz")}</span><span><i class="c-mid"></i>${t("Orta")}</span><span><i class="c-high"></i>${t("Pahalı")}</span><span>${t("– Fiyat yok")}</span></div>
-          <div class="months">${monthHtml}</div>
+    }
+    // Seçilen gidiş ve dönüş günü, fiyatları ve toplam
+    function stepsHtml(json) {
+      const { step, out, back } = picked;
+      const priceOf = (list, date) => { const d = date && list.find(x => x.date === date); return d ? d.price : 0; };
+      const go = priceOf(json.data, out), ret = priceOf(json.back, back);
+      const box = (id, label, date, price) => `<button class="rt-step ${step === id ? "active" : ""}" data-step="${id}"><small>${t(label)}</small><b>${date ? niceDate(date) : t("Gün seç")}</b>${price ? `<span>${money(price)}</span>` : ""}</button>`;
+      return `<div class="rt-steps">${box("out", "Gidiş", out, go)}${box("back", "Dönüş", back, ret)}</div>`
+        + (go && ret ? `<div class="rt-total">${t("Gidiş-dönüş toplamı")} <b>${money(go + ret)}</b></div>` : "");
+    }
+    // En ucuz 6 gidiş-dönüş; formda seçili tarihler bunların arasında değilse ayrıca üstte durur
+    function pairsHtml(rows, trip, start) {
+      if (!rows.length) return "";
+      const best = [...rows].sort((a, b) => a.price - b.price || a.date.localeCompare(b.date)).slice(0, 6);
+      const mine = rows.find(d => d.date === start);
+      const cell = (date, price) => {
+        const [, dayMonth, weekday] = /^(.*) (\S+)$/.exec(niceDate(date));
+        return `<span><b>${dayMonth}</b><small>${weekday}, ${money(price)}</small></span>`;
+      };
+      const row = (d, name) => {
+        const back = addDays(d.date, trip.stay);
+        return `<button class="pair-row ${picked.out === d.date && picked.back === back ? "mine" : ""}" data-out="${d.date}" data-back="${back}">
+          <span class="pair-no">${name}</span>
+          ${cell(d.date, d.out)}
+          ${cell(back, d.ret)}
+          <span class="pair-total">${money(d.price)}</span>
+        </button>${d === best[0] ? sinceAlertHtml(d.price, trip, start) : ""}`;
+      };
+      return `<div class="top5-section">
+          <div class="section-title" style="margin-bottom:2px;">${t("En ucuz 6 gidiş-dönüş")}</div>
+          <div class="cal-info">${t("Gidişten {0} gün sonra dönüş, kişi başı toplam. Uçuşları görmek için bir satıra dokun.", trip.stay)}</div>
+          <div class="pair-row pair-head"><span></span><span>${t("Gidiş")}</span><span>${t("Dönüş")}</span><span class="pair-total">${t("Toplam")}</span></div>
+          ${best.map((d, i) => row(d, i + 1)).join("")}
+          ${mine && !best.includes(mine) ? `<div class="pair-note">${t("Yukarıda seçtiğin tarihler")}</div>${row(mine, "★")}` : ""}
         </div>`;
-      $("calendarBox").style.display = "block";
-      return true;
     }
     // Bildirimden gelen kişiye, en ucuz fiyat bildirimdekinden farklıysa fiyatın altında söylenir
     let alerted = null; // { trip, days, date, price }
@@ -1708,16 +1818,6 @@
       const text = now > alerted.price ? "Bildirimden sonra fiyat değişti: {0} → {1}" : "Bildirimden sonra fiyat daha da düştü: {0} → {1}";
       return `<span class="since-alert ${now > alerted.price ? "up" : ""}">${t(text, money(alerted.price), money(now))}</span>`;
     }
-    // Seçilen tarihlerin toplamı ve daha ucuz tarih varsa farkı
-    function pairHtml(rows, trip, start) {
-      const mine = rows.find(d => d.date === start), best = cheapestOf(rows);
-      const parts = d => t("gidiş {0} + dönüş {1}", money(d.out), money(d.ret));
-      const mineHtml = mine ? `<b>${t("Seçtiğin tarihler: {0}", money(mine.price))}</b>${dateText(mine, trip)} (${parts(mine)})<br>` : "";
-      return `<div class="trend ${mine === best ? "good" : ""}">${mineHtml}${mine === best
-        ? t("Bu tablodaki en ucuz gidiş-dönüş bu.")
-        : t("En ucuzu {0}: {1}", dateText(best, trip), money(best.price)) + ` (${parts(best)})` + (mine ? ". " + t("{0} daha az ödersin.", money(mine.price - best.price)) : "")}</div>`;
-    }
-
     // ---- Uçuş listesi ----
     function renderResults() {
       const directOnly = $("directOnly").checked, sortBy = $("sortBy").value;
@@ -1741,7 +1841,7 @@
         const [label, build] = AIRLINE_SITES[f.airline] || [];
         const site = build && build({
           origin: f.origin, dest: f.destination, date: f.departureDate, numbers: f.flightNumbers || [],
-          back: roundTrip && isOut ? addDays(f.departureDate, stay) : "",
+          back: roundTrip && isOut ? picked.back : "",
         });
         const google = safeUrl(f.googleFlightsUrl), i = allFlights.indexOf(f);
         const a = (url, where, text, c) => `<a class="${c}" href="${esc(url)}" data-click="${i}" data-site="${where}" target="_blank" rel="noopener">${text}</a>`;
