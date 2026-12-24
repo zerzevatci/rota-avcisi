@@ -188,6 +188,17 @@
     .pl-back { width: 44px; height: 44px; margin-left: -10px; border: none; background: none; font-size: 1.9rem; line-height: 1; color: var(--primary); cursor: pointer; }
     .pl-hint { border-radius: 14px; padding: 12px 14px; color: #fff; font-size: 0.88rem; }
     .pl-hint strong { display: block; font-size: 1.05rem; }
+    .pl-hint button { display: block; width: 100%; min-height: 44px; margin-top: 10px; background: #fff; color: #1d4ed8; }
+    .near-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+    .near-row label { font-size: 1.05rem; font-weight: 800; }
+    .near-row select {
+      flex: 1 1 200px; min-width: 0; min-height: 44px; padding: 8px 10px; font: inherit; font-size: 0.95rem; font-weight: 600;
+      color: var(--text); background: #f8fafc; border: 1.5px solid var(--border); border-radius: 10px;
+    }
+    #nearList .price-note { margin-top: 10px; }
+    .pl-near { margin-top: 6px; padding: 8px 0; border: none; background: none; font-family: inherit; font-size: 0.86rem; font-weight: 700; color: var(--primary); cursor: pointer; }
+    span.pl-near { display: inline-block; color: #047857; cursor: default; }
+    #plResults { display: flex; flex-direction: column; gap: 14px; }
     .pl-form { display: flex; flex-direction: column; gap: 12px; }
     .pl-form .trip-bar { margin: 0; }
     .pl-label { font-size: 0.86rem; font-weight: 700; color: #334155; }
@@ -214,8 +225,7 @@
     .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
     .map button { position: absolute; border: none; font-family: inherit; cursor: pointer; padding: 0; }
     .map .pin { width: 22px; height: 22px; margin: -11px 0 0 -11px; background: none; display: flex; align-items: center; justify-content: center; }
-    .map .pin i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #fff; background: #94a3b8; }
-    .map .pin.fit i { background: #047857; }
+    .map .pin i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #fff; background: #047857; }
     .map .pin.on i { width: 16px; height: 16px; background: var(--primary); }
     .map .home { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 1.5px solid #fff; background: #0f172a; }
     .map .tag { width: 20.5%; border-radius: 7px; padding: 2px 0; background: #065f46; color: #fff; font-size: 0.69rem; line-height: 1.2; text-align: center; overflow: hidden; white-space: nowrap; }
@@ -612,9 +622,15 @@
         <span><strong>Nereye olursa olsun</strong><small>Bütçeni yaz, o fiyata bir yer çıkınca haber verelim</small></span>
       </button>
       <button data-mode="weekend" style="background:#b93f08"><svg class="hop" style="animation-delay:0s" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><span><strong>Hafta sonu kaçamağı</strong><small>Cuma git, pazar dön</small></span></button>
-      <button data-mode="dates" style="background:#be123c"><svg class="wag" style="animation-delay:0.6s" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><span><strong>Tatil tarihleri</strong><small>Yarıyıl, bayram, uzun hafta sonu</small></span></button>
+      <button data-mode="dates" style="background:#be123c"><svg class="wag" style="animation-delay:0.6s" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><span><strong>Tatil tarihleri</strong><small>Yarıyıl, ara tatil, bayram</small></span></button>
       <button data-mode="people" style="background:#6d28d9"><svg class="hop" style="animation-delay:1.2s" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.3.8 3.5 2.7 3.5 5.5"/></svg><span><strong>Kaç kişisiniz?</strong><small>Toplam fiyatı gör</small></span></button>
       <button data-mode="share" style="background:#047857"><svg class="wag" style="animation-delay:1.8s" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 11.5h7M8.5 8.5h5"/></svg><span><strong>Arkadaşlarla paylaş</strong><small>Fırsatı gruba gönder</small></span></button>
+    </div>
+
+    <!-- En yakın havalimanı: öneriler oraya göre gelir, seçim yalnızca bu cihazda durur -->
+    <div id="near" class="panel" style="padding:16px;margin-bottom:14px;">
+      <div class="near-row"><label for="nearFrom">📍 En yakın havalimanın</label><select id="nearFrom" onchange="setNear(this.value)"></select></div>
+      <div id="nearList"></div>
     </div>
 
     <!-- Olağanın altına inen rotalar; yoksa görünmez -->
@@ -1027,7 +1043,7 @@
       "Hafta sonu kaçamağı": "Weekend getaway",
       "Cuma git, pazar dön": "Leave Friday, back Sunday",
       "Tatil tarihleri": "Holiday dates",
-      "Yarıyıl, bayram, uzun hafta sonu": "School break, holidays, long weekends",
+      "Yarıyıl, ara tatil, bayram": "School break, holidays, long weekends",
       "Kaç kişisiniz?": "How many of you?",
       "Toplam fiyatı gör": "See the total price",
       "Arkadaşlarla paylaş": "Share with friends",
@@ -1062,8 +1078,8 @@
       "{0} gece, gidiş-dönüş": "{0} nights, round trip",
       "cuma gidiş, pazar dönüş": "Friday to Sunday",
       "Fiyatlar {0} kişi toplamı": "Prices are totals for {0} people",
-      "Yeşil noktalar bütçene uyuyor. Bir şehre dokun.": "Green dots fit your budget. Tap a city.",
-      "🔔 Daha ucuzu çıkınca haber ver": "🔔 Tell me when something cheaper appears",
+      "Haritada bütçene uyan yerler var. Bir noktaya dokun.": "The map shows places within your budget. Tap a dot.",
+      "🔔 Daha ucuz sefer olursa haber ver": "🔔 Tell me if there is a cheaper flight",
       "En ucuz": "Cheapest",
       "En çok ucuzlayan": "Biggest drop",
       "%{0} ucuz": "{0}% off",
@@ -1083,7 +1099,6 @@
       "Fiyatı henüz bakılmayan yerler": "Places not checked yet",
       "Dokununca fiyatı aranır.": "Tapping one searches its price.",
       "Fiyatlar getiriliyor...": "Getting prices...",
-      "{0} {1}: {2}!": "{0} {1}: {2}!",
       "{0} kişi toplam {1}.": "{1} total for {0} people.",
       "Gidelim mi?": "Shall we go?",
       "Tarih aralığını düzelt.": "Fix the date range.",
@@ -1102,6 +1117,14 @@
       "Tarih aralığı geçersiz": "Invalid date range",
       "Fiyatlar alınamadı: {0}": "Could not get prices: {0}",
       "gidiş-dönüş": "round trip",
+      "📍 En yakın havalimanın": "📍 Your nearest airport",
+      "En yakın havalimanın": "Your nearest airport",
+      "En yakın havalimanım yap": "Set as my nearest airport",
+      "Seç, öneriler oraya göre gelsin": "Choose to get suggestions from there",
+      "Seçim kaydedilemedi.": "Could not save your choice.",
+      "Buradan en ucuz yerler, aramalarda görülen fiyatlarla": "Cheapest places from here, at prices seen in searches",
+      "Buradan henüz kayıtlı fiyat yok. Aramalar yapıldıkça burada görünecek.": "No saved prices from here yet. They will appear here as searches are made.",
+      "Okul ara tatili": "Mid-term break",
       // Sunucudan gelen hatalar
       "Bu siteden erişime izin yok": "Access from this site is not allowed", "Geçersiz havalimanı kodu": "Invalid airport code",
       "Tarih bugünden sonra ve 11 ay içinde olmalı": "The date must be within the next 11 months",
@@ -1761,8 +1784,9 @@
       } catch {} // vitrin olmadan da arama çalışır
     }
     function renderShowcase(from) {
-      const { ucuz = [], populer = [] } = showcase;
+      const { populer = [] } = showcase, ucuz = (showcase.ucuz || []).filter(x => x.origin !== nearCode()); // yakın havalimanınınkiler yukarıda
       renderDeals();
+      $("showcase").style.display = "none";
       if (!ucuz.length && !populer.length) return;
       const card = from => x => `
         <button class="show-card" data-from="${from}" data-route="${esc(x.origin)}-${esc(x.dest)}">
@@ -1787,7 +1811,7 @@
       $("showcase").innerHTML = cheap + popular;
       $("showcase").style.display = "block";
     }
-    ["showcase", "deals", "promo"].forEach(id => $(id).addEventListener("click", e => {
+    ["showcase", "deals", "promo", "near"].forEach(id => $(id).addEventListener("click", e => {
       const go = e.target.closest("button[data-mode]");
       if (go) return openPlaces(go.dataset.mode);
       const b = e.target.closest("button[data-route]");
@@ -1801,7 +1825,7 @@
 
     // Olağanın altına inen rotalar en üstte görünür
     function renderDeals() {
-      const { dusen = [] } = showcase;
+      const near = nearCode(), dusen = [...(showcase.dusen || [])].sort((a, b) => (b.origin === near) - (a.origin === near));
       if (!dusen.length) return;
       $("deals").innerHTML = `
         <div class="section-title" style="margin-bottom:2px;font-size:1.2rem;">${t("Şu an ucuzlayanlar")}</div>
@@ -1821,9 +1845,9 @@
     // Haritadaki yerleri: kod,x,y (360 x 158)
     const MAP = Object.fromEntries("ESB,137.2,51.9 AYT,96.5,129 GZT,220.4,127.8 KFS,152.1,23.5 KYA,129.2,103.2 MZH,184.1,35.1 VAS,209.8,59.4 ONQ,120.4,18.9 MLX,231.8,92.3 ASR,183.6,84.3 TJK,200.2,47.2 DNZ,76.1,107.8 NAV,165.8,84.2 CKZ,15.3,51.6 ADB,28.9,95.7 YEI,73.5,48.8 DLM,59.2,133.4 TEQ,43,27.7 KZR,84.1,76.1 EZS,253.9,88.4 OGU,231.7,31.8 DIY,270.9,105.2 ERC,258.4,61.8 ERZ,288.9,56 KSY,325,41.5 TZX,263.3,31.2 VAN,329.1,91.5 BAL,287.9,104.4 MSR,298,84.8 SXZ,301.4,103.2 NOP,175.8,6.7 KCM,210.7,113.7 AJI,323.4,63.1 ADF,238.8,109.1 MQM,278.9,121.2 GNY,246.7,115.9 IGD,339.2,55.5 NKT,305.4,117.8 HTY,198.3,141.8 COV,175.8,129.1 ISE,88.5,106.1 EDO,26.2,65.6 BJV,38.3,120.6 GZP,124.3,143.3 SZF,203.5,25 SAW,68.8,33.5 IST,58.1,24.5 RZV,283,26.7".split(" ").map(s => s.split(",")).map(([code, x, y]) => [code, [Number(x), Number(y)]]));
     const TURKEY = "M6.9,51.7L2.6,52.4L1.3,51.7L2.6,50.2L5.1,49.3L5.9,49.2L7,50.7L6.9,51.7ZM295.2,18.7L296.5,19.2L298.8,19.8L300.2,20.5L301.1,20.7L303,19.2L305.8,19.2L308.2,19.4L309.5,19.7L311.1,20.2L313,20.5L313.8,19.8L314.9,17.7L315.3,17.4L315.6,17.2L317,17.1L318.3,17.2L319,17.6L319.6,19.3L321.2,19.9L323.9,22.6L325.7,23.7L326.1,24.2L325.5,24.7L325.7,25.4L326.7,26.3L328.1,26.6L329.5,26.5L330.4,26.8L330.9,27.3L331.1,28L331,28.5L331.3,29.5L332.5,30.9L333.9,31.8L334.6,32.7L335.8,36L336.3,37.7L336.1,39.5L335.3,41.2L333.5,43.4L333.9,44.3L334.3,45.5L334.2,46.4L335.5,49.2L336.1,50.9L335.6,51.3L335.2,51.9L337.6,53.2L340.4,54.4L341.5,54.6L344.7,54.1L346.8,54L348.9,55L351.8,57.6L355.1,61L355.7,62L356,62.4L356.6,63.3L356,63.3L354.9,62.5L352.3,60.4L351,61.3L349.9,62.9L348.7,68.7L347.7,69.3L345.9,69.3L343.7,69.1L342.3,69.4L341.9,69.8L342.1,70.4L342.5,71.4L342.8,72.6L342.9,73.6L343.7,74.5L344.7,75.3L344.8,76.2L344.6,77.5L344.4,78.4L344.1,78.9L344.6,80.4L345.8,82.1L346.5,82.7L346.2,85.9L346.6,87.4L347,89.4L346.8,92.6L347,93.5L347.4,93.7L348.4,93.9L349.4,94.2L349.8,94.7L349.8,95.1L348.5,96.6L348.4,97.7L347.9,99.2L347.6,100.1L346.4,101.7L345.7,103.5L345.4,104.9L345.6,105.5L347.7,105.7L348.8,106.8L351.9,108.8L352.4,109.6L351.6,110.8L351.6,111.4L352,112L352.2,113.2L352.1,114.5L352.1,116.2L352.7,116.4L354.7,118L356.2,119.6L356.2,120.1L355.5,121.4L355.7,122.8L355.6,123.2L355,122.6L353.9,122.4L352.7,122.4L351.9,122.8L350.6,123.9L348.9,125.2L347.5,126.3L346.7,127.1L346,127L345.5,126.3L345.2,125.3L345.3,121.7L345,120.6L344.3,119.8L343.6,119.3L342.6,119.1L341.7,119.1L340.3,120.1L338.4,121.2L335.4,121.1L333.4,120.9L332.5,120.7L328.6,119L327.8,119L326.3,118.3L324.6,117.8L321.7,118.8L320.5,118.6L318.7,117.7L318.1,117.9L316.1,120.6L312.8,123.5L311,124L310.1,121.1L309.3,119.9L308.9,119.8L308.1,119.5L307.4,119.7L305.4,121.6L302.2,122.8L299.6,123.5L295.3,124.4L292.1,124.9L290.7,124.9L287.7,124.5L285,123.9L282.4,124L280.3,124.2L275.6,126.3L267.5,130.7L261.4,132.8L258,133.7L255.3,134.2L250.7,134.2L246.9,133.8L244.3,133.9L242.9,133.4L240.8,131.6L238.3,129.8L237.2,129.4L235.8,129.1L233.7,128.9L228.4,131.5L226.7,132.2L224.9,132.7L221.3,134.2L219.6,135.1L217.6,135L215,134.8L212.8,134.8L211.3,133.7L210.5,132.3L207.4,131.5L205.2,131.3L204.7,131.9L204.1,133.7L203.1,138.3L203,139.5L204.9,144.1L204.8,144.8L203.4,145.1L201.8,145.2L200.8,145.6L200,146.3L199.4,150.3L197.6,151.1L196.7,151.9L195.8,154.4L195.4,154.5L192.4,152.6L191,152.4L192.2,150.5L190.9,146.6L189.5,143L190.8,140.7L193.6,138L196.5,134.7L196.5,132.7L196.3,131.2L195.5,130.1L193.9,128.7L191.2,130.2L189.3,131.9L188.1,132.2L186.7,133.1L186,134.8L184.4,136.2L181.7,136.7L177.7,135.3L173.4,133.1L170.9,131.3L168.9,130.9L167,131.7L161.4,136L156.3,142.3L155,143.4L150.2,146.1L147,147L145.5,146.8L139.2,148L136,148.1L133.5,149.6L128.7,148L125.8,146L124,144L121.2,139.7L119.2,137.6L114.6,135.8L106.7,131.3L104.7,130.8L99.3,130.2L93.6,129.8L92.5,131.4L92,137.9L91,139.7L90.6,143L89.9,144L88.8,144.6L87.1,143.6L85.9,143.1L83.2,144.5L77.7,146.4L75.9,146.7L69.6,144.3L67.2,142.7L65.8,140.9L65.2,138L64.3,136.3L64.2,135.2L63.8,133.9L62.5,133.4L61.2,134.3L59.7,134.3L57.9,133.7L53.5,131.2L50.2,131L48.2,134L46.6,135L44.9,135.3L44.8,134.4L46.1,132.5L40.9,132.8L38.1,134.3L36,134.1L34.4,133.4L34.6,132.6L36.3,132.3L37.7,131.6L43.3,131.1L44.6,130.6L46.1,128.5L48.7,126.6L49,125.9L47,125.8L38.4,126.4L32.5,126.1L31.8,127L30.9,127.1L30.6,124.7L31.6,123.5L32.8,123.6L35.9,122.6L35.6,120.6L33.4,119.2L33,118.4L31.4,118.2L30,117.3L29.8,114.8L28.7,112.1L27.2,110.8L27.4,110.1L30.1,109.2L30.7,105.5L30.3,103.2L28.9,103L24.9,101.2L23.7,101.4L22.4,99.4L20.1,97.9L18.9,98.5L18.2,99.1L17.2,98.8L15.4,97.6L13.6,96.9L12.8,96.1L13.8,93.8L15.1,93.9L15.4,92.2L14.3,89.3L14.4,87.8L15.6,87.4L17,87.6L18.3,89.4L18.7,91L18.5,92.7L19.3,94.3L19.9,94.7L20.3,93L20.9,92.7L21.7,93.4L23.4,93.8L27.8,92.7L28.7,91.9L25.4,92L24.3,91.2L23,89.4L22.2,87.7L22,86.9L21.6,85.7L22.1,85.1L24.3,84.2L26.2,81.5L25.4,80.7L24.5,80.4L23.5,80.6L22.5,79.7L22.4,78.5L23.2,77.4L23.3,76L20.8,72.6L20.1,71.8L20.6,70.7L22.5,68.8L24.3,66.4L24.1,65.7L22.8,65.4L16.4,66.4L13.9,67.2L9.5,67.6L9.2,66.4L9.3,65.2L10.3,63.1L10.2,58L10.8,55.2L13.2,54.3L16.2,50.2L21.1,45.4L26.2,45.5L28.2,44.1L31.3,44L31.8,45L32.2,45.9L34.8,47.3L39.5,47.1L40.6,46.5L41.7,45.8L39.6,43.4L40.3,42.8L42.2,42.7L44.3,43.2L44.4,43.8L43.9,44.5L43.2,45.8L43.8,46.1L49.9,45.3L56.2,45.9L58.2,45.6L63.2,45.6L64.1,44.8L62.6,43.8L61.1,43.4L60.1,42.9L59.2,42.2L62.3,39.9L64.1,39.4L72.5,38L78.8,37.3L78.9,36.8L77.9,36.8L69.9,35.6L67.9,34.7L65.2,32.5L64.6,31.9L63.9,30.9L64.3,28.6L64.8,26.8L65.8,25.8L69.1,25.6L80.2,27.4L88.1,26.3L96.7,29L104.9,28.5L106.6,27.3L108.7,23.4L120.4,17L124.4,13.6L128.8,11.8L136.3,9.7L142.6,7.1L144.4,6.7L159.5,8L169.8,8.2L174.6,5.7L177.3,6.5L177,7.4L176.5,8.2L176.7,9.8L178.3,12.1L180,13.6L184.8,15.9L191.5,14L192.6,14.2L194,14.7L196.3,20.9L198.2,23L200.5,24.5L202.4,24.8L203.9,23.2L205,22.6L207.4,22.4L211.4,24.5L212.8,26.6L219.5,28.3L225.8,29.2L228.4,31L237.2,32.8L240.4,32.6L245.9,30.6L256.6,28.5L263.7,31.5L265.6,31.8L267.2,31.6L269.6,32.4L272.1,32L280,28.5L282.4,26.5L285,26L287.3,24.8L293.5,20.9L295.2,18.7ZM44.8,7.9L44.3,10.6L45.5,13.6L48.2,17.8L51,19.9L62.1,25.1L64.2,25.6L63.7,27.7L63,29.6L62.3,30.8L59,31.7L50,29.3L47.7,29.1L46.1,29.6L43.1,31.3L39.8,30.7L35.2,31.7L34,34.9L30.8,38.5L25.5,41.5L21.7,43L16.1,48.7L13.5,52L12.5,52.6L11.2,53.1L11.6,51.5L12.3,50.1L12.1,49L12.1,47.4L14,45.6L15.7,44.3L20.8,41.9L22.1,40L18.2,40L14.1,40.4L11.6,40.2L9.4,40.3L8.7,38.6L8.1,37.6L8.7,37.2L9.4,37L10.7,35.2L11.9,33.8L13.6,32.1L14,31.1L14,30.2L13.6,29.5L13.5,28.7L13.5,27.6L13.6,25.3L17.4,22.8L18.6,22.6L19,21.4L18.7,18.8L18.2,16.7L17.5,16.5L16.6,15.9L16,15.2L15,14.4L13.4,13.9L13.3,13.3L13.5,12.6L14.1,11.9L16.9,11.3L17.2,10.8L17.6,9.6L18.2,8.4L18.8,8L20,8L22.3,7.8L23.8,7.4L25.4,6.5L26.2,5.8L29.6,5.3L30.5,4.9L31.5,5.3L32.7,6.6L34.8,8.4L35.9,9.1L36.7,8.8L38.2,8.1L39.7,8.1L40.9,8.2L41.4,7.6L42.3,7.5L44.8,7.9Z";
-    // Resmî takvime göre; geçenler ve 180 günden uzak olanlar görünmez
+    // Resmî takvime ve MEB takvimine göre (hafta sonlarıyla birlikte); geçenler ve 180 günden uzak olanlar görünmez
     const HOLIDAYS = [
-      ["Yılbaşı", "2026-12-31", "2027-01-03"], ["Yarıyıl tatili", "2027-01-23", "2027-02-07"], ["Ramazan Bayramı", "2027-03-06", "2027-03-14"],
+      ["Yılbaşı", "2026-12-31", "2027-01-03"], ["Yarıyıl tatili", "2027-01-23", "2027-02-07"], ["Okul ara tatili", "2027-03-06", "2027-03-14"], ["Ramazan Bayramı", "2027-03-06", "2027-03-14"],
       ["23 Nisan", "2027-04-22", "2027-04-25"], ["Kurban Bayramı", "2027-05-15", "2027-05-20"], ["15 Temmuz", "2027-07-14", "2027-07-18"],
       ["30 Ağustos", "2027-08-27", "2027-08-30"], ["29 Ekim", "2027-10-28", "2027-10-31"],
     ];
@@ -1860,10 +1884,38 @@
       }).filter(Boolean).sort((a, b) => a.price - b.price);
     }
 
+    // En yakın havalimanı: yalnızca bu cihazda durur
+    function nearCode() {
+      try { const code = localStorage.getItem("ra_yakin"); return ORIGINS.includes(code) ? code : ""; } catch { return ""; }
+    }
+    function setNear(code) {
+      try { if (code) localStorage.setItem("ra_yakin", code); else localStorage.removeItem("ra_yakin"); } catch { return showToast(t("Seçim kaydedilemedi.")); }
+      if (code && $("dest").value !== airportText(code)) $("origin").value = airportText(code);
+      renderNear();
+      renderShowcase();
+    }
+    async function renderNear() {
+      const code = nearCode();
+      $("nearFrom").innerHTML = `<option value="">${t("Seç, öneriler oraya göre gelsin")}</option>` + (code ? originOptions(code) : originOptions(ORIGINS[0]).replace(" selected", ""));
+      $("nearList").innerHTML = "";
+      if (!code) return;
+      let best = [];
+      try { best = placeBests(await getPlaces(code), { origin: code }, { days: 90 }); } catch { return; } // öneri gelmese de site çalışır
+      if (nearCode() !== code) return;
+      $("nearList").innerHTML = (best.length ? `
+        <div class="price-note">${t("Buradan en ucuz yerler, aramalarda görülen fiyatlarla")}</div>
+        <div class="show-grid">${best.slice(0, 3).map(p => `
+          <button class="show-card" data-from="ucuz" data-route="${esc(code)}-${esc(p.dest)}">
+            <span><strong>${esc(airportText(p.dest))}</strong><small>${t("Gidiş: {0}", niceDate(p.date))}</small></span>
+            <span><b>${money(p.price)}</b><small>${ago(p.at)}</small></span>
+          </button>`).join("")}</div>` : `<div class="price-note">${t("Buradan henüz kayıtlı fiyat yok. Aramalar yapıldıkça burada görünecek.")}</div>`)
+        + `<button class="btn-search show-all" data-mode="">${t("Ucuza nereye gidebilirim?")}</button>`;
+    }
+
     let page = null; // sayfadaki seçimler
     function freshPage() {
       let from = "";
-      try { from = localStorage.getItem("ra_nereden") || ""; } catch {}
+      try { from = nearCode() || localStorage.getItem("ra_nereden") || ""; } catch {}
       if (!ORIGINS.includes(from)) from = (getFavs().find(f => ORIGINS.includes(f.origin)) || { origin: "SAW" }).origin;
       return { mode: "", from, rt: false, wk: false, range: "yakin", a: todayIso(), b: addDays(todayIso(), 89), nights: 3, budget: 0, people: 1, sort: "ucuz", open: "", all: false, places: null, error: "" };
     }
@@ -1879,7 +1931,6 @@
       }
       Object.assign(page, change);
       if (location.hash === "#ucuz") showView(); else location.hash = "ucuz";
-      if (mode === "any") openAlarm({ origin: page.from, dest: ANY }, false, pageWindow());
     }
     function showView() {
       const on = location.hash === "#ucuz";
@@ -1906,32 +1957,30 @@
     const pageWindow = () => ({ ...(page.range === "yakin" ? { days: 90 } : { days: 180, from: page.a, to: page.b }), ...(page.wk ? { wk: true } : {}) });
     const upTo = n => Math.ceil(n / 100) * 100;
 
-    function renderPlaces() {
-      const s = page, trip = pageTrip(), today = todayIso();
-      const list = s.places ? placeBests(s.places, trip, pageWindow()) : [];
-      // Bütçe seçilene kadar yerlerin yarısını gösterecek kadar açılır
+    // Seçimlere uyan yerler ve bütçe; bütçe seçilene kadar yerlerin yarısını gösterecek kadar açılır
+    function pageList() {
+      const s = page, list = s.places ? placeBests(s.places, pageTrip(), pageWindow()) : [];
       const budget = s.budget || Math.max(s.rt ? 3000 : 1500, list.length ? upTo(list[list.length >> 1].price) : 0);
-      const budgetMax = Math.max(s.rt ? 10000 : 5000, upTo(budget), list.length ? upTo(list[list.length - 1].price) : 0);
-      const fits = list.filter(p => p.price <= budget);
-      if (s.sort === "dusen") fits.sort((a, b) => b.drop - a.drop || a.price - b.price);
-      const rows = s.all ? fits : fits.slice(0, 6), opened = fits.find(p => p.dest === s.open);
-      if (opened && !rows.includes(opened)) rows.unshift(opened);
-      const chip = (set, on, label) => `<button type="button" class="chip" aria-pressed="${!!on}" data-set="${esc(JSON.stringify(set))}">${esc(label)}</button>`;
+      return { list, budget, budgetMax: Math.max(s.rt ? 10000 : 5000, upTo(budget), list.length ? upTo(list[list.length - 1].price) : 0) };
+    }
+    const chip = (set, on, label) => `<button type="button" class="chip" aria-pressed="${!!on}" data-set="${esc(JSON.stringify(set))}">${esc(label)}</button>`;
+
+    function renderPlaces() {
+      const s = page, today = todayIso(), { budget, budgetMax } = pageList();
       const months = [1, 2, 3].map(i => { const d = parseIso(today.slice(0, 8) + "01"); d.setMonth(d.getMonth() + i); return toIso(d); });
       const monthEnd = first => { const d = parseIso(first); d.setMonth(d.getMonth() + 1); d.setDate(0); return toIso(d); };
       const near = { range: "yakin", a: today, b: addDays(today, 89) };
-      const hint = HINTS[s.mode], total = p => money(p * s.people);
-      const kind = s.wk ? t("cuma gidiş, pazar dönüş") : s.rt ? t("{0} gece, gidiş-dönüş", s.nights) : t("tek yön");
-      const seen = new Set(list.map(p => p.dest)), unseen = s.places ? destsOf(s.from).filter(d => { const p = s.places.find(x => x.dest === d); return !seen.has(d) && !(p && p.out && (!s.rt || p.backLeg)); }) : [];
+      const hint = HINTS[s.mode];
 
       $("placesView").innerHTML = `
         <div class="pl-head">
           <button type="button" class="pl-back" data-act="home" aria-label="${t("Ana sayfaya dön")}">‹</button>
           <div><h2>${t("Ucuza nereye gidebilirim?")}</h2><div class="pl-sub">${t("Yapılan aramalarda görülen son fiyatlar")}</div></div>
         </div>
-        ${hint ? `<div class="pl-hint" style="background:${hint[0]}"><strong>${t(hint[1])}</strong>${t(hint[2])}</div>` : ""}
+        ${hint ? `<div class="pl-hint" style="background:${hint[0]}"><strong>${t(hint[1])}</strong>${t(hint[2])}${s.mode === "any" ? `<button type="button" class="btn-plain" data-act="any">🔔 ${t("Alarm kur")}</button>` : ""}</div>` : ""}
         <div class="panel pl-form">
           <label class="pl-label">${t("Nereden")}<select id="plFrom">${originOptions(s.from)}</select></label>
+          ${s.from === nearCode() ? `<span class="pl-near" style="margin-top:-12px">📍 ${t("En yakın havalimanın")}</span>` : `<button type="button" class="pl-near" style="margin-top:-12px;text-align:left" data-act="near">📍 ${t("En yakın havalimanım yap")}</button>`}
           <div class="trip-bar">
             <button type="button" class="trip-btn ${s.rt ? "" : "active"}" aria-pressed="${!s.rt}" data-set='{"rt":false,"wk":false,"budget":0}'>${t("Tek yön")}</button>
             <button type="button" class="trip-btn ${s.rt ? "active" : ""}" aria-pressed="${s.rt}" data-set='{"rt":true,"budget":0}'>${t("Gidiş-dönüş")}</button>
@@ -1953,14 +2002,32 @@
           <label class="pl-label"><span id="plBudgetText">${budgetText(budget)}</span><input type="range" id="plBudget" min="500" max="${budgetMax}" step="100" value="${budget}"></label>
           <div class="pl-label">${t("Kaç kişisiniz?")}<div class="chips six">${[1, 2, 3, 4, 5, 6].map(n => chip({ people: n }, s.people === n, String(n))).join("")}</div></div>
         </div>
+        <div id="plResults">${resultsHtml()}</div>`;
+    }
+    // Harita ve liste; bütçe çubuğu kayarken yalnızca burası yenilenir
+    function resultsHtml() {
+      const s = page, trip = pageTrip(), { list, budget } = pageList();
+      const fits = list.filter(p => p.price <= budget);
+      if (s.sort === "dusen") fits.sort((a, b) => b.drop - a.drop || a.price - b.price);
+      const rows = s.all ? fits : fits.slice(0, 6), opened = fits.find(p => p.dest === s.open);
+      if (opened && !rows.includes(opened)) rows.unshift(opened);
+      const total = p => money(p * s.people);
+      const kind = s.wk ? t("cuma gidiş, pazar dönüş") : s.rt ? t("{0} gece, gidiş-dönüş", s.nights) : t("tek yön");
+      const seen = new Set(list.map(p => p.dest));
+      // Kalkıştan gidilen ama fiyatına hiç bakılmamış yerler
+      const unseen = !s.places ? [] : destsOf(s.from).filter(d => {
+        const p = s.places.find(x => x.dest === d);
+        return !seen.has(d) && !(p && p.out && (!s.rt || p.backLeg));
+      });
+      return `
         ${s.error ? `<div class="status" style="color:var(--danger)">${esc(t("Fiyatlar alınamadı: {0}", s.error))}</div>`
           : !s.places ? loading(t("Fiyatlar getiriliyor...")) : `
         <div class="panel">
           <div class="pl-sum">${esc(t("{0} çıkışlı {1} yere gidebilirsin", t(AIRPORTS[s.from] || s.from), fits.length))}</div>
           <div class="pl-sub">${niceDate(s.a)} – ${niceDate(s.b)}, ${kind}, ${t("{0} altı", money(budget))}${s.people > 1 ? `. ${t("Fiyatlar {0} kişi toplamı", s.people)}` : ""}</div>
-          ${mapHtml(list, fits, budget, total)}
-          <div class="pl-sub">${t("Yeşil noktalar bütçene uyuyor. Bir şehre dokun.")}</div>
-          <button type="button" class="btn-search show-all" data-act="any">${t("🔔 Daha ucuzu çıkınca haber ver")}</button>
+          ${mapHtml(fits, total)}
+          <div class="pl-sub">${t("Haritada bütçene uyan yerler var. Bir noktaya dokun.")}</div>
+          <button type="button" class="btn-search show-all" data-act="any">${t("🔔 Daha ucuz sefer olursa haber ver")}</button>
         </div>
         ${fits.length < 2 ? "" : `<div class="chips" style="margin:0">${chip({ sort: "ucuz" }, s.sort === "ucuz", t("En ucuz"))}${chip({ sort: "dusen" }, s.sort === "dusen", t("En çok ucuzlayan"))}</div>`}
         ${rows.map(p => rowHtml(p, trip, total)).join("")}
@@ -1973,20 +2040,28 @@
     }
     const budgetText = n => t(page.people > 1 ? "Bütçem (kişi başı): en çok {0}" : "Bütçem: en çok {0}", money(n));
 
-    function mapHtml(list, fits, budget, total) {
+    // Yalnızca bütçeye uyan yerler. Seçilen yerin ve en ucuzların fiyatı yazar; yazı sığmıyor veya noktaları örtüyorsa yalnızca nokta kalır.
+    function mapHtml(fits, total) {
       const at = ([x, y]) => `left:${(x / 3.6).toFixed(2)}%;top:${(y / 1.58).toFixed(2)}%`;
-      const pins = list.filter(p => MAP[p.dest]).map(p =>
-        `<button type="button" class="pin ${p.dest === page.open ? "on" : p.price <= budget ? "fit" : ""}" style="${at(MAP[p.dest])}" data-pin="${esc(p.dest)}" data-price="${p.price}" aria-label="${esc(airportText(p.dest))}, ${total(p.price)}"><i></i></button>`);
-      const tags = [];
-      for (const p of [...fits].sort((a, b) => a.price - b.price)) {
+      const shown = fits.filter(p => MAP[p.dest]), home = MAP[page.from];
+      const pins = shown.map(p =>
+        `<button type="button" class="pin ${p.dest === page.open ? "on" : ""}" style="${at(MAP[p.dest])}" data-pin="${esc(p.dest)}" aria-label="${esc(airportText(p.dest))}, ${total(p.price)}"><i></i></button>`);
+      const W = 74, H = 32, tags = [], first = p => p.dest === page.open ? 0 : 1;
+      for (const p of [...shown].sort((a, b) => first(a) - first(b) || a.price - b.price)) {
         if (tags.length === 4) break;
-        if (!MAP[p.dest]) continue;
-        const [x, y] = MAP[p.dest], left = Math.min(284, Math.max(0, x - 38)), top = y > 40 ? y - 38 : y + 8;
-        if (tags.some(g => Math.abs(g.left - left) < 78 && Math.abs(g.top - top) < 36)) continue;
-        const [first, second] = t(AIRPORTS[p.dest]).split(" "), name = first === "İstanbul" && second !== "Havalimanı" ? second : first.length > 11 ? first.slice(0, 9) + "." : first;
-        tags.push({ left, top, html: `<button type="button" class="tag" style="${at([left, top])}" data-pin="${esc(p.dest)}" data-price="${p.price}">${esc(name)}<b>${total(p.price)}</b></button>` });
+        const [x, y] = MAP[p.dest], inside = left => Math.min(360 - W, Math.max(0, left));
+        const covers = (g, [px, py]) => px > g.left - 4 && px < g.left + W + 4 && py > g.top - 4 && py < g.top + H + 4;
+        const spot = [[inside(x - W / 2), y - H - 7], [inside(x - W / 2), y + 7], [x + 8, y - H / 2], [x - W - 8, y - H / 2]]
+          .map(([left, top]) => ({ left, top }))
+          .filter(g => g.left >= 0 && g.left <= 360 - W && g.top >= -6 && g.top <= 164 - H && !(home && covers(g, home))
+            && !tags.some(o => Math.abs(o.left - g.left) < W + 3 && Math.abs(o.top - g.top) < H + 3))
+          .map(g => ({ ...g, hidden: shown.filter(o => o !== p && covers(g, MAP[o.dest])).length }))
+          .sort((a, b) => a.hidden - b.hidden)[0];
+        if (!spot || (spot.hidden > 1 && first(p))) continue;
+        const [one, two] = t(AIRPORTS[p.dest]).split(" "), name = one === "İstanbul" && two !== "Havalimanı" ? two : one.length > 11 ? one.slice(0, 9) + "." : one;
+        tags.push({ ...spot, html: `<button type="button" class="tag" style="${at([spot.left, spot.top])}" data-pin="${esc(p.dest)}">${esc(name)}<b>${total(p.price)}</b></button>` });
       }
-      return `<div class="map"><svg viewBox="0 0 360 158" aria-hidden="true"><path d="${TURKEY}" fill="#dbe6f3" stroke="#a9bdd6" stroke-width="0.8"/></svg>${MAP[page.from] ? `<span class="home" style="${at(MAP[page.from])}"></span>` : ""}${pins.join("")}${tags.map(g => g.html).join("")}</div>`;
+      return `<div class="map"><svg viewBox="0 0 360 158" aria-hidden="true"><path d="${TURKEY}" fill="#dbe6f3" stroke="#a9bdd6" stroke-width="0.8"/></svg>${home ? `<span class="home" style="${at(home)}"></span>` : ""}${pins.join("")}${tags.map(g => g.html).join("")}</div>`;
     }
 
     function rowHtml(p, trip, total) {
@@ -2011,13 +2086,16 @@
           <a class="btn-plain" target="_blank" rel="noopener" href="${esc(shareUrl(p, x, total))}">${t("Arkadaşlara gönder")}</a>
         </div></div></div>`;
     }
+    // Bağlantı WhatsApp'ta resimli kart olarak görünür: kartı worker hazırlar (/firsat), dokunan siteye geçer
     function shareUrl(p, x, total) {
       const [days, start] = tableFor(pageWindow());
-      const link = `${location.origin}${location.pathname}?rota=${x.origin}-${x.dest}&gun=${days}${start > todayIso() ? `&tarih=${start}` : ""}${x.rt ? `&kal=${x.stay}` : ""}&k=paylas`;
-      const route = `${t(AIRPORTS[x.origin] || x.origin)} - ${t(AIRPORTS[x.dest] || x.dest)}`;
+      const card = new URLSearchParams({ rota: `${x.origin}-${x.dest}`, gun: days, fiyat: p.price, gidis: p.date });
+      if (start > todayIso()) card.set("tarih", start);
+      if (x.rt) card.set("kal", x.stay);
+      if (LANG === "en") card.set("dil", "en");
       return "https://wa.me/?text=" + encodeURIComponent([
-        t("{0} {1}: {2}!", route, x.rt ? t("gidiş-dönüş") : t("tek yön"), money(p.price)), dateText(p, x) + ".",
-        ...(page.people > 1 ? [t("{0} kişi toplam {1}.", page.people, total(p.price))] : []), t("Gidelim mi?"), link].join(" "));
+        `✈️ ${t(AIRPORTS[x.dest] || x.dest)}, ${x.rt ? t("gidiş-dönüş") : t("tek yön")} *${money(p.price)}*`,
+        ...(page.people > 1 ? [t("{0} kişi toplam {1}.", page.people, total(p.price))] : []), t("Gidelim mi?"), `${WORKER_URL}/firsat?${card}`].join("\n"));
     }
     // Rotayı ana sayfada arar (sonuç yeni değilse 1 arama harcar)
     function lookUp(dest) {
@@ -2041,15 +2119,20 @@
       if (!b) return;
       const d = b.dataset;
       if (d.act === "home") closePlaces();
+      else if (d.act === "near") { setNear(page.from); setPage({}); }
       else if (d.act === "any") openAlarm({ ...pageTrip(), dest: ANY }, false, pageWindow());
       else if (d.set) setPage(JSON.parse(d.set));
-      else if (d.pin) setPage({ open: d.pin, ...(d.price > Number($("plBudget").value) ? { budget: upTo(d.price) } : {}) });
+      else if (d.pin) setPage({ open: d.pin });
       else if (d.row) setPage({ open: page.open === d.row ? "" : d.row });
       else if (d.look) lookUp(d.look);
       else if (d.watch) openAlarm({ ...pageTrip(), dest: d.watch }, false, pageWindow());
     });
     $("placesView").addEventListener("input", e => {
-      if (e.target.id === "plBudget") $("plBudgetText").textContent = budgetText(Number(e.target.value));
+      if (e.target.id === "plBudget") {
+        page.budget = Number(e.target.value);
+        $("plBudgetText").textContent = budgetText(page.budget);
+        $("plResults").innerHTML = resultsHtml();
+      }
       if (e.target.id === "plNights") $("plNightsText").textContent = t("Kaç gece: {0}", e.target.value);
     });
     $("placesView").addEventListener("change", e => {
@@ -2460,7 +2543,8 @@
     setupAirport("origin");
     setupAirport("dest");
     $("date").min = todayIso();
-    fillForm({ origin: "SAW", dest: "SZF" }, 3, todayIso());
+    fillForm({ origin: nearCode() || "SAW", dest: nearCode() === "SZF" ? "SAW" : "SZF" }, 3, todayIso());
+    renderNear();
     renderFavs();
     renderAirlineChips();
     syncAlarm();
