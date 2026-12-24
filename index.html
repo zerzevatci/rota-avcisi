@@ -215,6 +215,10 @@
     .alarm-card strong { display: block; font-size: 1rem; font-weight: 800; }
     .alarm-card small { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
     .alarm-card b { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+    .alarm-card .first { margin-top: 4px; color: #475569; }
+    .alarm-card .first em { font-style: normal; font-weight: 800; }
+    .alarm-card .first .up { color: var(--danger); }
+    .alarm-card .first .down { color: var(--accent); }
     .alarm-card .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .alarm-card .btn-search { padding: 9px 16px; font-size: 0.86rem; }
     .alarm-card .btn-plain { background: var(--surface); padding: 8px 14px; }
@@ -791,6 +795,10 @@
       "Alarm silindi.": "Alert deleted.",
       "{0} fiyat alarmı kapanmış. Favorideki 🔔 ile yeniden kurabilirsin.": "Your {0} price alert is off. Set it again with 🔔 on the favourite.",
       "Kalkış, varış ve tarihi gir.": "Enter origin, destination and date.",
+      "Alarm kurulduğunda: {0} ({1})": "When you set it: {0} ({1})",
+      "{0} arttı": "up {0}",
+      "{0} düştü": "down {0}",
+      "değişmedi": "no change",
       "Kalkış ve varışı seç.": "Choose origin and destination.",
       "Kalkış ve varış aynı olamaz.": "Origin and destination cannot be the same.",
       "Geçmiş bir tarih seçtin.": "That date is in the past.",
@@ -1182,12 +1190,19 @@
         <strong>${esc(airportText(alarm.origin))} ${alarm.rt ? "⇄" : "→"} ${esc(airportText(alarm.dest))}${alarm.rt ? `, ${t("{0} gün", alarm.stay)}` : ""}</strong>
         <small>${t("Limit {0}", money(alarm.limit))} • ${icon} ${t(name)}</small>
         ${alarm.lastPrice
-          ? `<b>${money(alarm.lastPrice)}</b><small>${t("Son fiyat: {0}, {1} görüldü.", dateText({ date: alarm.lastDate }, alarm), ago(alarm.lastCheck))} ${t("Anlık fiyatlar değişebilmektedir.")}</small>`
+          ? `<b>${money(alarm.lastPrice)}</b><small>${t("Son fiyat: {0}, {1} görüldü.", dateText({ date: alarm.lastDate }, alarm), ago(alarm.lastCheck))} ${t("Anlık fiyatlar değişebilmektedir.")}</small>${firstPriceHtml(alarm)}`
           : `<small>${t("Henüz kayıtlı fiyat yok.")}</small>`}
         <div class="row">
           <button class="btn-search" onclick="refreshAlarm()">${t("Son fiyatları gör")}</button>
           <button class="btn-plain" onclick="openAlarm(getAlarm())">${t("Düzenle")}</button>
         </div>`;
+    }
+    // Alarm kurulduğundaki fiyat ve o günden beri değişim
+    function firstPriceHtml({ firstPrice, firstCheck, lastPrice }) {
+      if (!firstPrice || !firstCheck) return "";
+      const day = niceDate(new Date(Date.parse(firstCheck) + 3 * 3600000).toISOString().slice(0, 10)), diff = Math.round(lastPrice - firstPrice);
+      const change = diff > 0 ? `<em class="up">▲ ${t("{0} arttı", money(diff))}</em>` : diff < 0 ? `<em class="down">▼ ${t("{0} düştü", money(-diff))}</em>` : t("değişmedi");
+      return `<small class="first">${t("Alarm kurulduğunda: {0} ({1})", money(firstPrice), day)} • ${change}</small>`;
     }
     function refreshAlarm() {
       const alarm = getAlarm();
@@ -1202,7 +1217,7 @@
       if (!alarm || alarm.origin !== origin || alarm.dest !== dest || json.date !== today || json.stale || (alarm.rt && !json.back)) return;
       if (alarm.lastCheck && alarm.lastCheck >= json.fetchedAt) return;
       const best = cheapestOf(tripRows(json, alarm, today, alarm.days));
-      setAlarm({ ...alarm, lastPrice: best ? best.price : null, lastDate: best ? best.date : null, lastCheck: json.fetchedAt });
+      setAlarm({ ...alarm, lastPrice: best ? best.price : null, lastDate: best ? best.date : null, lastCheck: json.fetchedAt, ...(best && !alarm.firstPrice ? { firstPrice: best.price, firstCheck: json.fetchedAt } : {}) });
     }
 
     async function currentSubscription() {
@@ -1286,7 +1301,9 @@
         const subscription = await subscribePush(reg, key);
         const alarm = { ...draft.trip, every: draft.every, days, limit };
         await alarmApi("alarm", { ...alarm, subscription, lang: LANG });
-        setAlarm({ ...alarm, ...(best ? { lastPrice: best.price, lastDate: best.date, lastCheck: draft.json.fetchedAt } : {}) });
+        const old = getAlarm(), kept = sameTrip(old, draft.trip) && old.days === days && old.firstPrice;
+        const first = kept ? { firstPrice: old.firstPrice, firstCheck: old.firstCheck } : best ? { firstPrice: best.price, firstCheck: draft.json.fetchedAt } : {};
+        setAlarm({ ...alarm, ...first, ...(best ? { lastPrice: best.price, lastDate: best.date, lastCheck: draft.json.fetchedAt } : {}) });
         $("alarmBox").close();
         showToast(t("Alarm kuruldu. Telefonuna onay bildirimi gönderildi."), true);
       } catch (err) {
