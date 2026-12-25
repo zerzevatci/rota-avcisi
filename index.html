@@ -623,6 +623,11 @@
       background: none; border: 1.5px solid var(--border); color: var(--muted); border-radius: 11px;
       padding: 10px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
     }
+    .privacy h3 { font-size: 0.9rem; font-weight: 800; margin-top: 14px; }
+    .privacy p { font-size: 0.88rem; line-height: 1.5; margin-top: 3px; }
+    .privacy small { display: block; margin: 16px 0 12px; color: var(--muted); }
+    .privacy-link { text-align: center; margin-top: 20px; }
+    .privacy-link button { background: none; border: none; padding: 10px; font: inherit; font-size: 0.82rem; color: var(--muted); text-decoration: underline; cursor: pointer; }
     .btn-plain.del { color: var(--danger); border-color: #fecaca; }
 
     @media (max-width: 900px) {
@@ -810,7 +815,27 @@
 
     <!-- Ucuz yerler sayfası (#ucuz) -->
     <div id="placesView" class="places" hidden></div>
+    <div class="privacy-link"><button type="button" onclick="$('privacyBox').showModal()">Gizlilik</button></div>
   </div>
+
+  <!-- Gizlilik yazısı: tutulan veri değişince burası ve İngilizcesi de değişmeli -->
+  <dialog id="privacyBox" class="alarm-box privacy" aria-labelledby="privacyTitle">
+    <h2 id="privacyTitle">Hangi bilgileri tutuyoruz</h2>
+    <h3>Kimliğin</h3>
+    <p>Üyelik yok. Adını, telefonunu, e-postanı veya konumunu istemiyoruz.</p>
+    <h3>Aramaların</h3>
+    <p>Siteyi ziyaretin, aradığın rota ve tarih, gördüğün fiyat ve dokunduğun bilet, telefon mu bilgisayar mı kullandığın ve dilin istatistik için adsız kaydedilir. 13 ay sonra silinir.</p>
+    <h3>Cihaz numarası</h3>
+    <p>Sitenin masrafını hesaplamak için cihazına rastgele bir numara verilir. Bu numarayla aylık arama sayın tutulur, yaklaşık 3 ay sonra silinir.</p>
+    <h3>Fiyat alarmı</h3>
+    <p>Alarm kurarsan rota, tarih, limit, cihaz numaran ve bildirim göndermek için tarayıcının verdiği adres saklanır. Alarmı silince bunlar da silinir. Silmezsen, siteyi 6 ay açmadığında kendiliğinden silinir.</p>
+    <h3>Cihazında kalanlar</h3>
+    <p>Favorilerin, son aramaların, dil ve havalimanı seçimin yalnızca cihazında durur. Tarayıcıdan site verilerini silersen bunlar ve cihaz numaran da silinir.</p>
+    <h3>Başkalarıyla paylaşım</h3>
+    <p>Fiyatı bulmak için arama servisine yalnızca rota ve tarih gider. Siteyi çalıştıran GitHub ve Cloudflare, bağlantı sırasında IP adresini görür. Bilete dokununca havayolunun veya Google'ın sitesine geçersin, orada onların kuralları geçerlidir. Verilerini satmıyoruz ve sitede reklam yok.</p>
+    <small>Son güncelleme: 25 Aralık 2026</small>
+    <div class="alarm-actions"><button class="btn-plain" onclick="$('privacyBox').close()">Kapat</button></div>
+  </dialog>
 
   <!-- Fiyat alarmı penceresi -->
   <dialog id="alarmBox" class="alarm-box" aria-labelledby="alarmTitle">
@@ -924,6 +949,22 @@
     const EN = {
       "Rota Avcısı TR — Canlı Uçuş & Fiyat Takip": "Rota Avcısı TR — Flight Prices & Alerts",
       "⚙️ Yönetim": "⚙️ Admin",
+      "Gizlilik": "Privacy",
+      "Hangi bilgileri tutuyoruz": "What information we keep",
+      "Son güncelleme: 25 Aralık 2026": "Last updated: December 25, 2026",
+      "Kapat": "Close",
+      "Kimliğin": "Who you are",
+      "Üyelik yok. Adını, telefonunu, e-postanı veya konumunu istemiyoruz.": "There is no sign-up. We don't ask for your name, phone number, email or location.",
+      "Aramaların": "Your searches",
+      "Siteyi ziyaretin, aradığın rota ve tarih, gördüğün fiyat ve dokunduğun bilet, telefon mu bilgisayar mı kullandığın ve dilin istatistik için adsız kaydedilir. 13 ay sonra silinir.": "Your visit, the route and date you searched, the price you saw, the ticket you tapped, whether you use a phone or a computer, and your language are saved without a name for statistics. They are deleted after 13 months.",
+      "Cihaz numarası": "Device number",
+      "Sitenin masrafını hesaplamak için cihazına rastgele bir numara verilir. Bu numarayla aylık arama sayın tutulur, yaklaşık 3 ay sonra silinir.": "Your device gets a random number so we can work out what the site costs to run. Your monthly search count is kept under that number and deleted after about 3 months.",
+      "Fiyat alarmı": "Price alert",
+      "Alarm kurarsan rota, tarih, limit, cihaz numaran ve bildirim göndermek için tarayıcının verdiği adres saklanır. Alarmı silince bunlar da silinir. Silmezsen, siteyi 6 ay açmadığında kendiliğinden silinir.": "If you set an alert, we keep the route, dates, limit, your device number and the address your browser gives us for sending notifications. They are deleted when you delete the alert, or automatically if you don't open the site for 6 months.",
+      "Cihazında kalanlar": "Kept on your device",
+      "Favorilerin, son aramaların, dil ve havalimanı seçimin yalnızca cihazında durur. Tarayıcıdan site verilerini silersen bunlar ve cihaz numaran da silinir.": "Your favourites, recent searches, language and airport choice stay on your device only. Clearing the site's data in your browser removes them and your device number.",
+      "Başkalarıyla paylaşım": "Sharing with others",
+      "Fiyatı bulmak için arama servisine yalnızca rota ve tarih gider. Siteyi çalıştıran GitHub ve Cloudflare, bağlantı sırasında IP adresini görür. Bilete dokununca havayolunun veya Google'ın sitesine geçersin, orada onların kuralları geçerlidir. Verilerini satmıyoruz ve sitede reklam yok.": "Only the route and date go to the search service that finds prices. GitHub and Cloudflare, which run the site, see your IP address when you connect. Tapping a ticket takes you to the airline's or Google's site, where their rules apply. We don't sell your data and there are no ads on the site.",
       "● Hazır": "● Ready",
       "Bağlandı": "Connected",
       "Bağlantı sorunu": "Connection problem",
