@@ -497,6 +497,29 @@
     .badge-fastest { background: var(--primary-soft); color: var(--primary); }
     .badge-direct { background: var(--orange-soft); color: var(--orange); }
 
+    .badge-late { background: var(--danger-soft); color: #b91c1c; }
+
+    /* Fiyat yorumu: ucuz / olağan / pahalı */
+    .advice { background: var(--surface); border: 1px solid var(--border); border-left: 6px solid var(--tone); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .advice.low { --tone: #059669; --soft: #ecfdf5; --ink: #047857; }
+    .advice.usual { --tone: #2563eb; --soft: #eff6ff; --ink: #1d4ed8; }
+    .advice.high { --tone: #ea580c; --soft: #fff7ed; --ink: #9a3412; }
+    .advice-tag { display: inline-block; background: var(--soft); color: var(--ink); font-weight: 800; font-size: 0.78rem; padding: 4px 11px; border-radius: 99px; }
+    .advice h3 { font-size: 1.18rem; line-height: 1.3; margin: 9px 0 4px; }
+    .advice p { font-size: 0.9rem; color: #334155; }
+    .advice-bar { position: relative; height: 10px; border-radius: 9px; background: var(--border); margin: 44px 6px 36px; max-width: 468px; }
+    .advice-bar i { position: absolute; top: 0; height: 10px; background: #94a3b8; border-radius: 9px; }
+    .advice-bar b { position: absolute; top: -4px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--tone); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--tone); }
+    .advice-bar span { position: absolute; top: 16px; transform: translateX(-50%); font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+    .advice-bar .now { top: -31px; color: var(--ink); font-weight: 800; font-size: 0.86rem; }
+    .advice-past { padding-top: 12px; border-top: 1px solid var(--border); font-size: 0.84rem; }
+    .advice-past svg { display: block; width: 100%; max-width: 480px; margin-top: 4px; }
+    .advice-past div { display: flex; justify-content: space-between; max-width: 480px; font-size: 0.74rem; color: var(--muted); }
+    .advice-acts { display: flex; gap: 8px; margin-top: 14px; max-width: 480px; }
+    .advice-acts button { flex: 1; padding: 11px 8px; border-radius: 11px; font: 700 0.86rem/1.2 inherit; font-family: inherit; border: 1px solid #bfdbfe; background: var(--primary-soft); color: var(--primary); cursor: pointer; }
+    .advice-acts button:first-child { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .advice small { display: block; margin-top: 11px; font-size: 0.76rem; color: var(--muted); }
+
     .route-times { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: center; }
     .time { font-size: 1.2rem; font-weight: 800; }
     .code { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
@@ -798,6 +821,9 @@
     <div id="dayTabs" class="trip-bar" style="display:none;"></div>
     <div id="dayTitle" class="section-title" style="display:none;"></div>
 
+    <!-- Fiyat yorumu -->
+    <div id="dayAdvice" style="display:none;"></div>
+
     <!-- Filtreler -->
     <div id="filtersBar" class="filters-bar" style="display:none;">
       <label style="display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;">
@@ -1006,6 +1032,24 @@
       "Sadece Direkt Uçuşlar": "Direct Flights Only",
       "En Ucuz": "Cheapest",
       "En Hızlı": "Fastest",
+      "Sık rötar yapıyor": "Often delayed",
+      "Olağan": "Typical", "Bugün": "Today",
+      "Beğendiysen şimdi al": "If you like it, buy now",
+      "Fiyat normal, günün belliyse al": "Normal price, buy if your date is set",
+      "Acelen yoksa hemen alma": "If you're not in a hurry, don't buy yet",
+      "Uçuşa az kaldı, beklemek riskli": "The flight is close, waiting is risky",
+      "Tatil dönemi, beklemek riskli": "Holiday period, waiting is risky",
+      "Bu gün için olağan fiyat {0} ile {1} arası. Şu anki fiyat bunun altında.": "The typical price for this day is {0} to {1}. The current price is below that.",
+      "Bu gün için olağan fiyat {0} ile {1} arası. Ne ucuz ne pahalı.": "The typical price for this day is {0} to {1}. Neither cheap nor expensive.",
+      "Olağan üst sınırdan {0} fazla.": "{0} above the typical range.",
+      "Uçuşa {0} gün var. Alarm kur, fiyat limitine inerse haber verelim.": "The flight is {0} days away. Set an alert and we'll tell you if the price drops to your limit.",
+      "Uçuşa {0} gün var, yaklaştıkça fiyat daha da artabilir. Günün esnekse başka güne bak.": "The flight is {0} days away and the price may rise further as it gets closer. If you're flexible, check another day.",
+      "{0} dönemi, yerler erken dolabilir. Günün esnekse başka güne bak.": "{0} period, seats may fill up early. If you're flexible, check another day.",
+      "Şimdi {0}": "Now {0}", "Olağan: {0} - {1}": "Typical: {0} - {1}",
+      "Bu günün fiyatı son {0} günde nasıl değişti": "How this day's price changed over the last {0} days",
+      "olağan aralık": "typical range", "en düşük {0}": "lowest {0}",
+      "Başka güne bak": "Check another day",
+      "Fiyatın bundan sonra düşeceğini ya da artacağını kimse kesin bilemez. Bu yorum geçmiş fiyatlara göredir.": "No one can know for sure whether the price will go up or down. This is based on past prices.",
       "Kalkış Saatinde (Erken)": "Departure Time (Earliest)",
       "Arama yapmak için Uçuş Ara butonuna dokun veya yukarıdan bir favori rota seç.": "Tap Search Flights to start, or pick a favourite route above.",
       "🔔 Fiyat alarmı": "🔔 Price alert",
@@ -2331,7 +2375,7 @@
 
     function clearFlights() {
       allFlights = [];
-      ["filtersBar", "top5Container", "dayTitle", "dayTabs", "priceNote"].forEach(id => { $(id).style.display = "none"; });
+      ["filtersBar", "dayAdvice", "top5Container", "dayTitle", "dayTabs", "priceNote"].forEach(id => { $(id).style.display = "none"; });
     }
 
     async function runSearch() {
@@ -2416,6 +2460,7 @@
           return;
         }
         showPriceNote(json, date);
+        renderAdvice(json, date);
         markDay(origin, date);
         $("filtersBar").style.display = "flex";
         renderResults();
@@ -2665,6 +2710,66 @@
       const text = now > alerted.price ? "Bildirimden sonra fiyat değişti: {0} → {1}" : "Bildirimden sonra fiyat daha da düştü: {0} → {1}";
       return `<span class="since-alert ${now > alerted.price ? "up" : ""}">${t(text, money(alerted.price), money(now))}</span>`;
     }
+    // ---- Fiyat yorumu ----
+    // Fiyat olağan aralıkla karşılaştırılır. Aralık bugünün düzeyini söyler, fiyatın düşeceğini söylemez;
+    // bu yüzden uçuş yakınsa veya tatil dönemiyse "bekle" denmez.
+    const NEAR_DAYS = 21;
+    function adviceFor(price, { low, high }, date) {
+      const range = text => t(text, money(low), money(high));
+      if (price < low) return ["low", "Ucuz", "Beğendiysen şimdi al", range("Bu gün için olağan fiyat {0} ile {1} arası. Şu anki fiyat bunun altında."), ["list"]];
+      if (price <= high) return ["usual", "Olağan", "Fiyat normal, günün belliyse al", range("Bu gün için olağan fiyat {0} ile {1} arası. Ne ucuz ne pahalı."), ["alarm", "list"]];
+      const left = dayCount(todayIso(), date) - 1, over = t("Olağan üst sınırdan {0} fazla.", money(price - high)) + " ";
+      if (left < NEAR_DAYS) return ["high", "Pahalı", "Uçuşa az kaldı, beklemek riskli", over + t("Uçuşa {0} gün var, yaklaştıkça fiyat daha da artabilir. Günün esnekse başka güne bak.", left), ["days", "alarm"]];
+      const holiday = holidaysNear(todayIso()).find(([, a, b]) => date >= a && date <= b);
+      if (holiday) return ["high", "Pahalı", "Tatil dönemi, beklemek riskli", over + t("{0} dönemi, yerler erken dolabilir. Günün esnekse başka güne bak.", t(holiday[0])), ["days", "alarm"]];
+      return ["high", "Pahalı", "Acelen yoksa hemen alma", over + t("Uçuşa {0} gün var. Alarm kur, fiyat limitine inerse haber verelim.", left), ["alarm", "days"]];
+    }
+    const ADVICE_ACTS = { list: "Uçuşları gör", days: "Başka güne bak", alarm: "🔔 Alarm kur" };
+    function renderAdvice({ insight, stale }, date) {
+      const best = cheapestOf(allFlights.filter(f => f.price > 0));
+      if (!insight || stale || !best) return; // eski fiyata yorum yapılmaz
+      const { low, high } = insight, price = best.price;
+      const [tone, tag, title, text, acts] = adviceFor(price, insight, date);
+      const from = Math.min(low, price) * 0.85, to = Math.max(high, price) * 1.08, x = p => (p - from) / (to - from) * 100;
+      const label = p => Math.min(80, Math.max(20, x(p))).toFixed(1);
+      $("dayAdvice").innerHTML = `<div class="advice ${tone}">
+          <span class="advice-tag">${t(tag)}</span><h3>${t(title)}</h3><p>${esc(text)}</p>
+          <div class="advice-bar"><i style="left:${x(low)}%;width:${x(high) - x(low)}%"></i><b style="left:${x(price)}%"></b>
+            <span class="now" style="left:${label(price)}%">${t("Şimdi {0}", money(price))}</span>
+            <span style="left:${label((low + high) / 2)}%">${t("Olağan: {0} - {1}", low.toLocaleString(LOCALE), money(high))}</span></div>
+          ${pastHtml(insight, price)}
+          <div class="advice-acts">${acts.map(a => `<button type="button" data-advice="${a}">${t(ADVICE_ACTS[a])}</button>`).join("")}</div>
+          <small>${t("Fiyatın bundan sonra düşeceğini ya da artacağını kimse kesin bilemez. Bu yorum geçmiş fiyatlara göredir.")}</small>
+        </div>`;
+      $("dayAdvice").style.display = "block";
+    }
+    // Günün fiyat geçmişi çizgisi; son nokta listedeki fiyattır
+    function pastHtml({ low, high, history }, price) {
+      const past = (history || []).filter(([day]) => day < todayIso());
+      if (past.length < 10) return "";
+      const rows = [...past, [todayIso(), price]], prices = rows.map(r => r[1]);
+      const span = dayCount(rows[0][0], todayIso()) - 1, min = Math.min(...prices), max = Math.max(...prices, high), base = Math.min(min, low);
+      const x = day => 5 + (dayCount(rows[0][0], day) - 1) / span * 320, y = p => 80 - (p - base) / (max - base || 1) * 68;
+      const [minDay] = rows[prices.indexOf(min)], minX = x(minDay), side = minX < 90 ? "start" : minX > 240 ? "end" : "middle";
+      const line = rows.map(([day, p], i) => `${i ? "L" : "M"}${x(day).toFixed(1)},${y(p).toFixed(1)}`).join("");
+      return `<div class="advice-past"><b>${t("Bu günün fiyatı son {0} günde nasıl değişti", span)}</b>
+          <svg viewBox="0 0 330 98" aria-hidden="true"><rect x="0" y="${y(high)}" width="330" height="${y(low) - y(high)}" fill="#e2e8f0"/>
+            <path d="${line}" fill="none" stroke="#0e7490" stroke-width="2.2"/><circle cx="325" cy="${y(price)}" r="4.5" fill="var(--tone)"/>
+            <text x="${minX}" y="${y(min) + 14}" text-anchor="${side}" font-size="11" font-weight="700" fill="#0f172a">${t("en düşük {0}", money(min))}</text></svg>
+          <div><span>${niceDate(rows[0][0])}</span><span>▪ ${t("olağan aralık")}</span><span>${t("Bugün")}</span></div></div>`;
+    }
+    $("dayAdvice").addEventListener("click", e => {
+      const b = e.target.closest("[data-advice]");
+      if (!b) return;
+      if (b.dataset.advice === "alarm") return adviceAlarm();
+      (b.dataset.advice === "days" ? document.querySelector(".cal-panel") : $("filtersBar")).scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    // Alarm yalnızca bakılan gün için açılır; gidiş dönüşte seçili iki gün için
+    function adviceAlarm() {
+      const { origin, dest } = calendar, from = roundTrip ? picked.out : allFlights[0].departureDate, to = roundTrip ? picked.back : from;
+      openAlarm({ origin, dest, rt: roundTrip, stay: roundTrip ? dayCount(from, to) - 1 : stay }, false, { days: 180, from, to });
+    }
+
     // ---- Uçuş listesi ----
     function renderResults() {
       const directOnly = $("directOnly").checked, sortBy = $("sortBy").value;
@@ -2723,6 +2828,7 @@
                 ${f.price === minPrice ? `<span class="badge badge-cheapest">${t("En Ucuz")}</span>` : ""}
                 ${f.totalDurationMinutes === minDur ? `<span class="badge badge-fastest">${t("En Hızlı")}</span>` : ""}
                 ${stops}
+                ${f.delayed ? `<span class="badge badge-late">⏱ ${t("Sık rötar yapıyor")}</span>` : ""}
               </div>
             </div>
             <div class="route-times">
