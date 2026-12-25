@@ -863,15 +863,15 @@
   <dialog id="privacyBox" class="alarm-box privacy" aria-labelledby="privacyTitle">
     <h2 id="privacyTitle">Hangi bilgileri tutuyoruz</h2>
     <h3>Kimliğin</h3>
-    <p>Üyelik yok. Gezi grubunda yazdığın takma ad dışında adını, telefonunu, e-postanı veya konumunu istemiyoruz.</p>
+    <p>Üyelik yok. Seyahat grubunda yazdığın takma ad dışında adını, telefonunu, e-postanı veya konumunu istemiyoruz.</p>
     <h3>Aramaların</h3>
     <p>Siteyi ziyaretin, aradığın rota ve tarih, gördüğün fiyat ve dokunduğun bilet, telefon mu bilgisayar mı kullandığın ve dilin istatistik için adsız kaydedilir. 13 ay sonra silinir.</p>
     <h3>Cihaz numarası</h3>
     <p>Sitenin masrafını hesaplamak için cihazına rastgele bir numara verilir. Bu numarayla aylık arama sayın tutulur, yaklaşık 3 ay sonra silinir.</p>
     <h3>Fiyat alarmı</h3>
     <p>Alarm kurarsan rota, tarih, limit, cihaz numaran ve bildirim göndermek için tarayıcının verdiği adres saklanır. Alarmı silince bunlar da silinir. Silmezsen, siteyi 6 ay açmadığında kendiliğinden silinir.</p>
-    <h3>Gezi grubu</h3>
-    <p>Bir gezi grubuna katılırsan yazdığın takma ad, havalimanın, güzergah sıralaman ve açtıysan bildirim adresin saklanır. Havalimanını yalnızca grup üyeleri görür. Davet bağlantısını açan kişi grubun adını, yöneticinin adını, güzergahları ve alarmı görür. Gruptan ayrılınca silinir, 6 ay açılmayan grup da kendiliğinden silinir.</p>
+    <h3>Seyahat grubu</h3>
+    <p>Bir seyahat grubuna katılırsan yazdığın takma ad, seçtiğin şehirler ve açtıysan bildirim adresin saklanır. Davet bağlantısını açan kişi grubun adını, kalkış şehrini, liderin adını, favori şehirleri ve alarmı görür. Gruptan ayrılınca silinir, 6 ay açılmayan grup da kendiliğinden silinir.</p>
     <h3>Cihazında kalanlar</h3>
     <p>Favorilerin, son aramaların, dil ve havalimanı seçimin yalnızca cihazında durur. Tarayıcıdan site verilerini silersen bunlar ve cihaz numaran da silinir.</p>
     <h3>Başkalarıyla paylaşım</h3>
@@ -993,7 +993,7 @@
     // ---- Dil: Türkçe metin anahtardır, İngilizcesi burada durur ----
     const EN = {
       "Rota Avcısı TR — Canlı Uçuş & Fiyat Takip": "Rota Avcısı TR — Flight Prices & Alerts",
-      "⚙️ Yönetim": "⚙️ Admin", "👥 Grubum": "👥 My group",
+      "⚙️ Yönetim": "⚙️ Admin", "👥 Grubum": "👥 My group", "👥 Grup kur": "👥 New group",
       "Gizlilik": "Privacy",
       "Hangi bilgileri tutuyoruz": "What information we keep",
       "Verilerinle ilgili sorun veya silme isteğin için bize yaz:": "For questions about your data or to have it deleted, write to us:",
@@ -1001,15 +1001,15 @@
       "Son güncelleme: 25 Aralık 2026": "Last updated: December 25, 2026",
       "Kapat": "Close",
       "Kimliğin": "Who you are",
-      "Üyelik yok. Gezi grubunda yazdığın takma ad dışında adını, telefonunu, e-postanı veya konumunu istemiyoruz.": "There is no sign-up. Except for the travel group nickname, we don't ask for your name, phone number, email or location.",
+      "Üyelik yok. Seyahat grubunda yazdığın takma ad dışında adını, telefonunu, e-postanı veya konumunu istemiyoruz.": "There is no sign-up. Except for the travel group nickname, we don't ask for your name, phone number, email or location.",
       "Aramaların": "Your searches",
       "Siteyi ziyaretin, aradığın rota ve tarih, gördüğün fiyat ve dokunduğun bilet, telefon mu bilgisayar mı kullandığın ve dilin istatistik için adsız kaydedilir. 13 ay sonra silinir.": "Your visit, the route and date you searched, the price you saw, the ticket you tapped, whether you use a phone or a computer, and your language are saved without a name for statistics. They are deleted after 13 months.",
       "Cihaz numarası": "Device number",
       "Sitenin masrafını hesaplamak için cihazına rastgele bir numara verilir. Bu numarayla aylık arama sayın tutulur, yaklaşık 3 ay sonra silinir.": "Your device gets a random number so we can work out what the site costs to run. Your monthly search count is kept under that number and deleted after about 3 months.",
       "Fiyat alarmı": "Price alert",
       "Alarm kurarsan rota, tarih, limit, cihaz numaran ve bildirim göndermek için tarayıcının verdiği adres saklanır. Alarmı silince bunlar da silinir. Silmezsen, siteyi 6 ay açmadığında kendiliğinden silinir.": "If you set an alert, we keep the route, dates, limit, your device number and the address your browser gives us for sending notifications. They are deleted when you delete the alert, or automatically if you don't open the site for 6 months.",
-      "Gezi grubu": "Travel group",
-      "Bir gezi grubuna katılırsan yazdığın takma ad, havalimanın, güzergah sıralaman ve açtıysan bildirim adresin saklanır. Havalimanını yalnızca grup üyeleri görür. Davet bağlantısını açan kişi grubun adını, yöneticinin adını, güzergahları ve alarmı görür. Gruptan ayrılınca silinir, 6 ay açılmayan grup da kendiliğinden silinir.": "If you join a travel group, we keep the nickname you enter, your airport, your route ranking and, if you turn it on, your notification address. Only group members see your airport. Anyone who opens the invite link sees the group's name, the leader's name, the routes and the alarm. They are deleted when you leave, and a group that isn't opened for 6 months is deleted automatically.",
+      "Seyahat grubu": "Travel group",
+      "Bir seyahat grubuna katılırsan yazdığın takma ad, seçtiğin şehirler ve açtıysan bildirim adresin saklanır. Davet bağlantısını açan kişi grubun adını, kalkış şehrini, liderin adını, favori şehirleri ve alarmı görür. Gruptan ayrılınca silinir, 6 ay açılmayan grup da kendiliğinden silinir.": "If you join a travel group, we keep the nickname you enter, the cities you pick and, if you turn it on, your notification address. Anyone who opens the invite link sees the group's name, departure city, the leader's name, the cities and the alarm. They are deleted when you leave, and a group that isn't opened for 6 months is deleted automatically.",
       "Cihazında kalanlar": "Kept on your device",
       "Favorilerin, son aramaların, dil ve havalimanı seçimin yalnızca cihazında durur. Tarayıcıdan site verilerini silersen bunlar ve cihaz numaran da silinir.": "Your favourites, recent searches, language and airport choice stay on your device only. Clearing the site's data in your browser removes them and your device number.",
       "Başkalarıyla paylaşım": "Sharing with others",
@@ -1943,8 +1943,10 @@
         if (fromPage && fromPage[1] === "kapat") localStorage.removeItem("ra_yonetim");
         else if (fromPage) localStorage.setItem("ra_yonetim", fromPage[1]);
         const key = localStorage.getItem("ra_yonetim");
-        // Gezi grubu deneme aşamasında: yalnızca yönetici cihazında ve bir gruba katılmış cihazlarda görünür
-        if (key || localStorage.getItem("ra_grup")) $("groupLink").style.display = "";
+        // Seyahat grubu deneme aşamasında: yalnızca yönetici cihazında ve bir gruba katılmış cihazlarda görünür
+        const inGroup = localStorage.getItem("ra_grup");
+        if (key || inGroup) $("groupLink").style.display = "";
+        if (!inGroup) $("groupLink").textContent = t("👥 Grup kur");
         if (!key) return;
         $("adminLink").href = `${WORKER_URL}/?mode=yonetim&anahtar=${encodeURIComponent(key)}`;
         $("adminLink").style.display = "";
