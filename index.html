@@ -154,6 +154,8 @@
       box-shadow: var(--shadow);
     }
 
+    .soon-note { margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: #fff7ed; color: #9a3412; font-size: 0.86rem; font-weight: 600; }
+
     /* Ana sayfa kartları */
     .promo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
     .promo button {
@@ -1025,6 +1027,9 @@
       "Eşleşen havalimanı yok": "No matching airport",
       "Limit {0}": "Limit {0}",
       "Son fiyat: {0}, {1} görüldü.": "Last price: {0}, seen {1}.",
+      "Fiyatlar hızlı değişebilmektedir.": "Prices can change quickly.",
+      "Önümüzdeki 7 gün için fiyatlar hızlı değişebilmektedir.": "Prices for the next 7 days can change quickly.",
+      "⚡ Fiyatlar hızlı değişebilmektedir. Kesin fiyatı bilet sitesinde kontrol et.": "⚡ Prices can change quickly. Check the final price on the booking site.",
       "Anlık fiyatlar değişebilmektedir.": "Live prices may change.",
       "Henüz kayıtlı fiyat yok.": "No price recorded yet.",
       "Son fiyatları gör": "See latest prices",
@@ -1726,11 +1731,13 @@
     const status = (html, bad) => `<div class="status"${bad ? ' style="color:var(--danger)"' : ""}>${html}</div>`;
     const loading = text => status(`<span class="spinner"></span> ${esc(text)}`);
 
-    function showPriceNote({ stale, fetchedAt }) {
+    // Fiyatı en hızlı değişen günler: bugün dahil ilk 7 gün
+    const isSoon = date => date <= addDays(todayIso(), 6);
+    function showPriceNote({ stale, fetchedAt }, date) {
       $("priceNote").classList.toggle("old", !!stale);
       $("priceNote").textContent = stale
         ? t("⚠️ Şu an yeni arama yapılamadı. Bunlar {0} alınan son fiyatlar, bilet sitesinde farklı çıkabilir.", ago(fetchedAt))
-        : t("ℹ️ Fiyatlar anlık olarak değişebilir. Kesin fiyatı bilet sitesinde kontrol et.");
+        : t(date && isSoon(date) ? "⚡ Fiyatlar hızlı değişebilmektedir. Kesin fiyatı bilet sitesinde kontrol et." : "ℹ️ Fiyatlar anlık olarak değişebilir. Kesin fiyatı bilet sitesinde kontrol et.");
       $("priceNote").style.display = "block";
     }
 
@@ -2103,7 +2110,7 @@
         bars.push(`<i class="${low === p.price ? "best" : ""}" style="height:${Math.round(low / top * 100)}%"></i>`);
       }
       return `<div class="pl-row on">${head}<div class="pl-more">
-        <div>${p.usual ? t("Olağan en ucuz fiyatı {0}.", money(p.usual)) + " " : ""}${page.people > 1 ? t("Kişi başı {0}, {1} kişi {2}.", money(p.price), page.people, total(p.price)) + " " : ""}${t("Fiyat {0} görüldü.", ago(p.at))} ${t("Anlık fiyatlar değişebilmektedir.")}</div>
+        <div>${p.usual ? t("Olağan en ucuz fiyatı {0}.", money(p.usual)) + " " : ""}${page.people > 1 ? t("Kişi başı {0}, {1} kişi {2}.", money(p.price), page.people, total(p.price)) + " " : ""}${t("Fiyat {0} görüldü.", ago(p.at))} ${t(isSoon(p.date) ? "Fiyatlar hızlı değişebilmektedir." : "Anlık fiyatlar değişebilmektedir.")}</div>
         <div class="bars" aria-hidden="true">${bars.join("")}</div>
         <div class="bars-foot"><span>${niceDate(p.rows[0].date)}</span><span>${t(page.wk ? "hafta sonu fiyatları" : "günlük fiyatlar")}</span><span>${niceDate(p.rows[p.rows.length - 1].date)}</span></div>
         <div class="pl-acts">
@@ -2268,7 +2275,7 @@
           $("output").innerHTML = status(t("Bu gün için uçuş bulunamadı."));
           return;
         }
-        showPriceNote(json);
+        showPriceNote(json, date);
         markDay(origin, date);
         $("filtersBar").style.display = "flex";
         renderResults();
@@ -2384,6 +2391,7 @@
           ${steps}
           <div class="section-title" style="margin-bottom:2px;">${title ? t(title) : t("{0} günlük fiyat tablosu", span)}</div>
           <div class="cal-info">${sub}</div>
+          ${data.some(d => isSoon(d.date)) ? `<div class="soon-note">⚡ ${t("Önümüzdeki 7 gün için fiyatlar hızlı değişebilmektedir.")}</div>` : ""}
           <div class="legend"><span><i class="c-low"></i>${t("Ucuz")}</span><span><i class="c-mid"></i>${t("Orta")}</span><span><i class="c-high"></i>${t("Pahalı")}</span><span>${t("– Fiyat yok")}</span></div>
           <div class="months">${monthsHtml(data, new Set(cheapest.map(d => d.date)), first, span, roundTrip ? picked[picked.step] : "")}</div>
         </div>`;
