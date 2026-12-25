@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1d3fae">
 <meta property="og:title" content="Gezi grubuna davetlisin">
-<meta property="og:description" content="Nereden uçacağını yaz, en ucuz yeri birlikte seçelim.">
+<meta property="og:description" content="Nereyi keşfetmek istediğini yaz, en ucuz yeri birlikte seçelim.">
 <meta property="og:image" content="https://zerzevatci.github.io/rota-avcisi/icon-512.png">
 <!-- Manifest bilerek yok: iPhone'da Ana Ekrana eklenince ana sayfa değil bu sayfa açılsın -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,7 +20,7 @@
 :root{color-scheme:light;--ink:#0f172a;--soft:#52607a;--line:#cbd5e1;--blue:#2563eb;--deep:#1d3fae}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#f1f5f9;color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-x:clip}
-main{max-width:480px;margin:0 auto;padding:16px;display:grid;gap:14px}
+main{max-width:620px;margin:0 auto;padding:16px;display:grid;gap:14px}
 h1{margin:0;font-size:26px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
 h2{margin:0;font-size:18px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
 p{margin:0}
@@ -41,7 +41,7 @@ a.plain{display:grid;place-items:center;text-decoration:none}
 .go,.wa{min-height:50px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:16px;font-weight:800;width:100%;display:grid;place-items:center;text-decoration:none;text-align:center;padding:0 12px}
 .wa{background:#15803d}
 .danger{color:#b91c1c}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:sticky;top:0;background:#f1f5f9;z-index:2;margin:0 -16px;padding:4px 16px 0;border-bottom:1.5px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:sticky;top:0;background:#f1f5f9;z-index:2;margin:0 -16px;padding:4px 16px 0;border-bottom:1.5px solid var(--line)}
 .tabs button{min-height:48px;border:0;border-bottom:3px solid transparent;background:none;font-size:15px;font-weight:700;color:#475569;padding:0}
 .tabs button[aria-selected=true]{color:#1d4ed8;border-color:#1d4ed8}
 .lead{background:var(--deep);color:#fff;border-radius:18px;padding:16px;display:grid;gap:8px}
@@ -62,6 +62,14 @@ a.plain{display:grid;place-items:center;text-decoration:none}
 .bubble{background:#dcfce7;border-radius:14px 14px 4px 14px;padding:12px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 #toast{position:fixed;left:16px;right:16px;bottom:18px;margin:auto;max-width:448px;background:#0f172a;color:#fff;border-radius:12px;padding:13px 15px;font-weight:600;z-index:9;pointer-events:none}
 #toast.bad{background:#991b1b}
+.big{padding:0;gap:0;border-radius:20px}
+.big>section{padding:16px 14px;display:grid;gap:12px}
+.big>section+section{border-top:1.5px solid #dbe3ed}
+.home{justify-self:start;min-height:44px;padding:0 16px;border-radius:12px;background:var(--blue);color:#fff;font-size:15px;font-weight:800;text-decoration:none;display:inline-grid;place-items:center}
+header{display:grid;gap:10px}
+.foot{display:flex;flex-wrap:wrap;gap:4px 18px}
+.link{border:0;background:none;min-height:44px;padding:0;font-size:14px;color:#1d4ed8;text-decoration:underline}
+.link.danger{color:#b91c1c}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -98,7 +106,7 @@ const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { 
 const write = (k, v) => { try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); return true; } catch { return false; } };
 
 let me = read("ra_grup"); // { id, anahtar }
-let g = null, tab = "oy", busy = false, thisDevice = false;
+let g = null, tab = "grup", busy = false, thisDevice = false;
 let when = { kind: "hs", from: "", to: "", stay: 2 };
 let form = {}; // yazılıp henüz gönderilmeyenler, yeniden çizimde kaybolmasın
 const prices = new Map(); // kalkış -> Map(varış -> { out, back }) veya null (yükleniyor)
@@ -156,7 +164,7 @@ function enter({ anahtar, grup }) {
 
 // ---- Fiyatlar: yalnızca daha önce aranmış olanlar, yeni arama harcamaz ----
 async function loadPrices() {
-  const need = [...new Set([...g.uyeler.map(u => u.from), ...g.guzergahlar.map(r => r.f), ...g.teklifler.map(r => r.f)])].filter(c => !prices.has(c));
+  const need = [...new Set(g ? [...g.uyeler.map(u => u.from), ...g.guzergahlar.map(r => r.f), ...g.teklifler.map(r => r.f)] : invite.guzergahlar.map(r => r.f))].filter(c => !prices.has(c));
   if (!need.length) return;
   for (const c of need) prices.set(c, null);
   const days = leg => new Map(leg ? leg.prices.map((p, i) => [addDays(leg.start, i), p]).filter(([, p]) => p > 0) : []);
@@ -166,7 +174,7 @@ async function loadPrices() {
       prices.set(c, new Map((yerler || []).map(p => [p.dest, { out: days(p.out), back: days(p.back) }])));
     } catch { prices.delete(c); }
   }));
-  if (g && !typing()) draw();
+  if ((g || invite) && !typing()) show();
 }
 const windowNow = () => when.kind === "oz" ? { from: when.from, to: when.to, stay: when.stay } : when.kind === "hs" ? { days: 90, stay: 2, wk: true } : { days: 90, stay: when.stay };
 const windowOk = w => !w.days ? w.from && w.to && w.to >= today() && w.to <= addDays(today(), 179) && addDays(w.from, w.stay) <= w.to : true;
@@ -214,93 +222,113 @@ const searchUrl = (f, t, stay) => `./?rota=${f}-${t}&gun=90&kal=${stay}`;
 // ---- Ekranlar ----
 const options = (pick, empty) => (empty ? `<option value="">${empty}</option>` : "") + NAMES.map(([c, n]) => `<option value="${c}"${c === pick ? " selected" : ""}>${n}</option>`).join("");
 const typing = () => { const el = document.activeElement; return !!el && /^(INPUT|SELECT)$/.test(el.tagName); };
-const PRIVACY = `<p class="soft">Adın ve havalimanın yalnızca grup üyelerine görünür. Telefon ve mail istenmez. Gruptan ayrılınca bilgilerin silinir, 6 ay açılmayan grup kendiliğinden silinir.</p>`;
+const PRIVACY = `<p class="soft">Havalimanın yalnızca grup üyelerine görünür. Davet bağlantısını açan kişi güzergahları, alarmı ve yöneticinin adını görür. Telefon ve mail istenmez. Gruptan ayrılınca bilgilerin silinir, 6 ay açılmayan grup kendiliğinden silinir.</p>`;
 const who = () => `<div class="two"><label>Adın<input name="ad" maxlength="20" autocomplete="nickname" value="${esc(form.ad || "")}"></label><label>Nereden uçarsın?<select name="from">${options(form.from, "Seç")}</select></label></div>`;
 
+const HOME = `<a class="home" href="./">← Ana sayfa</a>`;
 function drawStart(text) {
+  invite = null;
   const admin = localStorage.getItem("ra_yonetim");
-  $("app").innerHTML = `<header><h1>Gezi grubu</h1><p class="soft">Arkadaşlarınla en ucuz güzergahı birlikte seçin.</p></header>
+  $("app").innerHTML = `<header>${HOME}<h1>Gezi grubu</h1><p class="soft">Arkadaşlarınla en ucuz güzergahı birlikte seçin.</p></header>
   ${admin ? `<section class="card"><h2>Yeni grup kur</h2><label>Grubun adı<input name="grup" maxlength="30" placeholder="Ev arkadaşları" value="${esc(form.grup || "")}"></label>${who()}<button class="go" data-do="kur">Grubu kur</button>${PRIVACY}</section>`
-    : `<section class="card"><h2>${esc(text || "Bir grupta değilsin")}</h2><p>Katılmak için grubun yöneticisinden davet bağlantısı iste.</p><a class="go" href="./">Uçuş ara</a></section>`}`;
+    : `<section class="card"><h2>${esc(text || "Bir grupta değilsin")}</h2><p>Katılmak için grubun yöneticisinden davet bağlantısı iste.</p></section>`}`;
 }
+// Davetle gelen önce grubu görür; bir şey yapmak isteyince katılma formu açılır
 let invite = null;
-async function drawInvite(id, kod) {
+async function openInvite(id, kod) {
   try {
     invite = { id, kod, ...(await api("grup", { islem: "davet", id, kod })) };
   } catch (err) { return drawStart(err.message); }
-  $("app").innerHTML = `<header><h1>${esc(invite.yonetici)} seni "${esc(invite.ad)}" grubuna çağırıyor</h1><p class="soft">Grupta ${invite.kisi} kişi var.</p></header>
-  <section class="card">${who()}<button class="go" data-do="katil">Gruba katıl</button>${PRIVACY}</section>`;
+  drawInvite();
 }
+function drawInvite() {
+  const w = windowNow(), full = invite.kisi >= invite.sinir.uye, list = [...invite.guzergahlar].sort((x, y) => y.puan - x.puan);
+  $("app").innerHTML = `<header>${HOME}<h1>${esc(invite.ad)}</h1><p class="soft">${esc(invite.yonetici)} seni bu gruba çağırıyor. Grupta ${invite.kisi} kişi var.</p></header>
+  ${full ? `<section class="card"><p>Grup dolu, şimdilik yalnızca bakabilirsin.</p></section>`
+    : invite.katil ? `<section class="card" id="joinForm"><h2>${invite.sec ? "Seçmek için gruba katıl" : "Gruba katıl"}</h2>${who()}<button class="go" data-do="katil">Katıl</button>${PRIVACY}</section>`
+    : `<button class="go" data-do="katil-ac">Gruba katıl</button>`}
+  <div class="card big"><section><h2>Favori güzergahlar: ${list.length} / ${invite.sinir.guzergah}</h2>${whenHtml()}
+  ${list.map(r => `<div class="item"><button class="rank" data-do="katil-ac" data-sec="${key(r)}"${full ? " disabled" : ""}><em></em><span><strong>${esc(routeName(r))}</strong><span class="soft">${priceText(r, w)}</span></span><span class="soft">${r.puan} puan</span></button></div>`).join("") || `<p class="soft">Henüz güzergah yok.</p>`}
+  ${full ? "" : `<button class="plain" data-do="katil-ac">Güzergah teklif et</button>`}</section>
+  <section><h2>Grubun alarmı</h2>${alarmHtml(invite.alarm)}${invite.alarm && !full ? `<button class="plain" data-do="katil-ac">Bana da haber ver</button>` : ""}</section></div>`;
+  loadPrices();
+}
+const show = () => g ? draw() : drawInvite();
 
 function whenHtml() {
   const chip = (k, t) => `<button data-when="${k}" aria-pressed="${when.kind === k}">${t}</button>`;
-  return `<section class="card"><h2>Ne zaman?</h2><div class="chips">${chip("hs", "Hafta sonları")}${chip("fe", "Fark etmez")}${chip("oz", "Tarih seç")}</div>
+  return `<div class="chips" role="group" aria-label="Ne zaman?">${chip("hs", "Hafta sonları")}${chip("fe", "Fark etmez")}${chip("oz", "Tarih seç")}</div>
   ${when.kind === "oz" ? `<div class="two"><label>En erken gidiş<input type="date" name="wfrom" min="${today()}" max="${addDays(today(), 179)}" value="${when.from}"></label><label>En geç dönüş<input type="date" name="wto" min="${today()}" max="${addDays(today(), 179)}" value="${when.to}"></label></div>` : ""}
   ${when.kind === "hs" ? "" : `<label>Kaç gece: ${when.stay}<input type="range" name="stay" min="1" max="14" value="${when.stay}"></label>`}
-  ${windowOk(windowNow()) ? "" : `<p class="danger">Tarihleri düzelt: dönüş, gidiş ve gece sayısına yetmeli, en fazla 6 ay sonrası seçilebilir.</p>`}</section>`;
-}
-function groupTab() {
-  const link = `${location.origin}${location.pathname}#davet=${g.id}.${g.kod}`;
-  const text = `Seni "${g.ad}" grubuna çağırıyorum. Nereden uçacağını yaz, en ucuz yeri birlikte seçelim:\n${link}`;
-  const mine = g.uyeler.find(u => u.no === g.ben), on = mine.bildirim && thisDevice;
-  return `${g.yonetici ? `<section class="card"><h2>Arkadaşını davet et</h2><div class="bubble">${esc(text)}</div>
-    <a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">WhatsApp'tan davet et</a>
-    <div class="${window.RotaUygulama ? "" : "two"}">${window.RotaUygulama ? "" : `<a class="plain" href="mailto:?subject=${encodeURIComponent(g.ad + " gezi grubu")}&body=${encodeURIComponent(text)}">Maille gönder</a>`}<button class="plain" data-copy="${esc(text)}">Kopyala</button></div>
-    <p class="soft">Bağlantı kime ulaşırsa gruba katılabilir. Yanlış kişiye gittiyse yenile, eskisi çalışmaz.</p><button class="plain" data-do="kod-yenile">Bağlantıyı yenile</button></section>` : ""}
-  <section class="card"><h2>Üyeler: ${g.uyeler.length} / ${g.sinir.uye}</h2>${g.uyeler.map(u => `<div class="line"><span><strong>${esc(u.ad)}${u.no === g.ben ? " (sen)" : ""}</strong><span class="soft">${esc(AIRPORTS[u.from])}${u.no === g.lider ? ", yönetici" : ""}${u.bildirim ? ", bildirimi açık" : ""}</span></span>
-    ${g.yonetici && u.no !== g.ben ? `<span class="chips"><button data-do="devret" data-no="${u.no}" data-ad="${esc(u.ad)}">Yönetici yap</button><button class="danger" data-do="uye-cikar" data-no="${u.no}" data-ad="${esc(u.ad)}">Çıkar</button></span>` : ""}</div>`).join("")}</section>
-  <section class="card"><h2>Bildirim</h2><p class="soft">${on ? "Bu cihazda açık. Grup alarmının fiyatı düşünce haber gelir." : mine.bildirim ? "Bildirimin başka bir cihazında açık. Buradan açarsan oraya gitmez." : "Grup alarmının fiyatı düşünce haber almak için aç."}</p>
-    <button class="${on ? "plain" : "go"}" data-do="${on ? "bildirim-kapat" : "bildirim"}">${on ? "Bildirimi kapat" : "Bu cihazda bildirimi aç"}</button></section>
-  <section class="card"><h2>Bilgilerin</h2>${who()}<button class="plain" data-do="profil">Kaydet</button></section>
-  <section class="card"><h2>Başka cihazda aç</h2><p class="soft">Bu gruba bilgisayarından ya da başka bir tarayıcıdan da girmek için bağlantı oluştur. 15 dakika ve bir kez geçerlidir, kimseyle paylaşma.</p>
-    ${g.tasi ? `<div class="bubble">${esc(`${location.origin}${location.pathname}#tasi=${g.id}.${g.tasi}`)}</div><button class="plain" data-copy="${esc(`${location.origin}${location.pathname}#tasi=${g.id}.${g.tasi}`)}">Kopyala</button>` : ""}
-    <button class="plain" data-do="tasi-kod">${g.tasi ? "Yenisini oluştur" : "Bağlantı oluştur"}</button></section>
-  <section class="card">${g.yonetici ? `<label>Grubun adı<input name="grup" maxlength="30" value="${esc(form.grup ?? g.ad)}"></label><button class="plain" data-do="ad">Adı kaydet</button><button class="plain danger" data-do="sil">Grubu sil</button>` : `<button class="plain danger" data-do="ayril">Gruptan ayrıl</button>`}</section>`;
+  ${windowOk(windowNow()) ? "" : `<p class="danger">Tarihleri düzelt: dönüş, gidiş ve gece sayısına yetmeli, en fazla 6 ay sonrası seçilebilir.</p>`}`;
 }
 function placesTab() {
   const w = windowNow(), list = meetingPlaces(w), waiting = g.uyeler.some(u => prices.get(u.from) === null);
-  return `${whenHtml()}<section class="card"><h2>Hepinizin buluşabileceği yerler</h2>
+  return `<section class="card"><h2>Hepinizin buluşabileceği yerler</h2>${whenHtml()}
   <p class="soft">Toplam, herkesin gidiş dönüş biletidir. Yalnızca daha önce aranmış fiyatlar görünür, değişmiş olabilir.</p>
   ${list.slice(0, 12).map(p => `<div class="item"><div class="line"><span><strong>${esc(cityName(p.city))}</strong><span class="soft">${datesText(p.date, w.stay)}</span></span><span class="sum">${p.missing.length ? "en az " : ""}${tl(p.sum)}</span></div>
     <div class="soft">${p.legs.map(l => `${esc(l.u.ad)}: ${l.home ? "zaten orada" : l.price ? tl(l.price) : `<a href="${searchUrl(l.u.from, p.codes[0], w.stay)}">fiyatı henüz yok, ara</a>`}`).join("<br>")}</div></div>`).join("")
     || `<p>${waiting ? "Fiyatlar yükleniyor..." : "Bu tarihler için kayıtlı fiyat yok. Ana sayfada havalimanından bir arama yapılınca burada görünür."}</p>`}</section>`;
 }
-function routesTab() {
-  const w = windowNow(), mine = g.uyeler.find(u => u.no === g.ben), a = g.alarm, full = g.guzergahlar.length >= g.sinir.guzergah;
+const priceText = (r, w) => {
+  const b = routeBest(r, w);
+  return b ? `${tl(b.price)} gidiş dönüş<br>${datesText(b.date, w.stay)}` : prices.get(r.f) === null ? "Fiyat yükleniyor..." : "Bu tarihler için kayıtlı fiyat yok";
+};
+function alarmHtml(a, more = "") {
+  return `<div class="lead"><b>${a ? esc(routeName({ f: a.origin, t: a.dest })) : "Henüz kurulmadı"}</b>
+  ${a ? `<span>${a.to && a.to < today() ? "Bu alarmın tarihleri geçti." : `${a.wk ? "Cuma – pazar" : `${a.stay} gece`}${a.to ? `, ${nice(a.from)} – ${nice(a.to)}` : ", önümüzdeki 90 gün"}<br>Gidiş dönüş toplamı <strong>${tl(a.limit)}</strong> veya altına inince haber gelir.`}</span>
+    <span class="soft">${a.lastPrice ? `Son görülen: ${tl(a.lastPrice)}, ${datesText(a.lastDate, a.stay)}` : "Henüz fiyat görülmedi, yarın sabah aranacak."}</span>` : `<span class="soft">${g && g.yonetici ? "Yukarıdan bir güzergaha alarm kur." : "Alarmı yönetici kurar."}</span>`}${more}</div>`;
+}
+function routesHtml(mine, w) {
+  const a = g.alarm, full = g.guzergahlar.length >= g.sinir.guzergah;
   const name = no => (g.uyeler.find(u => u.no === no) || { ad: "Ayrılan üye" }).ad;
   const points = k => g.uyeler.reduce((sum, u) => sum + (u.sira.includes(k) ? g.sinir.guzergah - u.sira.indexOf(k) : 0), 0);
-  const priceText = r => {
-    const b = routeBest(r, w);
-    return b ? `${tl(b.price)} gidiş dönüş<br>${datesText(b.date, w.stay)}` : prices.get(r.f) === null ? "Fiyat yükleniyor..." : "Bu tarihler için kayıtlı fiyat yok";
-  };
-  const over = a && a.to && a.to < today();
   const listed = [...g.guzergahlar].sort((x, y) => points(key(y)) - points(key(x)));
   if (!form.alarm && g.yonetici && !a && listed.length) form.alarm = key(listed[0]);
-  const chosen = form.alarm && g.guzergahlar.find(r => key(r) === form.alarm), now = chosen && routeBest(chosen, w);
-  return `<section class="lead"><span class="soft">Grubun alarmı</span><b>${a ? esc(routeName({ f: a.origin, t: a.dest })) : "Henüz kurulmadı"}</b>
-  ${a ? `<span>${over ? "Bu alarmın tarihleri geçti, yenisini kur." : `${a.wk ? "Cuma – pazar" : `${a.stay} gece`}${a.to ? `, ${nice(a.from)} – ${nice(a.to)}` : ", önümüzdeki 90 gün"}<br>Gidiş dönüş toplamı <strong>${tl(a.limit)}</strong> veya altına inince haber gelir.`}</span>
-    <span class="soft">${a.lastPrice ? `Son görülen: ${tl(a.lastPrice)}, ${datesText(a.lastDate, a.stay)}` : "Henüz fiyat görülmedi, yarın sabah aranacak."}</span>` : `<span class="soft">${g.yonetici ? "Güzergah ekle, sonra birine alarm kur." : "Alarmı yönetici kurar."}</span>`}
-  ${a && !mine.bildirim ? `<button class="go" data-do="bildirim">Bana da haber ver</button>` : ""}
-  ${g.yonetici && a ? `<div class="two"><button class="plain" data-do="alarm-degis">Limiti değiştir</button><button class="plain" data-do="alarm-sil">Alarmı kaldır</button></div>` : ""}</section>
-  ${whenHtml()}
-  ${g.yonetici && chosen ? `<section class="card" id="alarmForm"><h2>${esc(routeName(chosen))} için alarm</h2><p class="soft">${now ? `Yukarıdaki tarihlerde en ucuz ${tl(now.price)}.` : "Bu tarihler için kayıtlı fiyat yok."} Limit bir kişinin gidiş ve dönüş toplamıdır. Tarihleri yukarıdan değiştirebilirsin.</p>
-    <label>Bu fiyata inince haber ver (TL)<input name="limit" inputmode="numeric" maxlength="7" value="${esc(form.limit ?? (now ? Math.max(100, Math.floor(now.price * .9 / 100) * 100) : ""))}"></label><button class="go" data-do="alarm">${a ? "Alarmı bununla değiştir" : "Alarmı kur"}</button></section>` : ""}
-  <section class="card"><h2>Güzergahlar: ${g.guzergahlar.length} / ${g.sinir.guzergah}</h2>
+  return `<section><h2>Favori güzergahlar: ${g.guzergahlar.length} / ${g.sinir.guzergah}</h2>${whenHtml()}
   <p class="soft">${g.guzergahlar.length ? "En çok istediğine önce dokun. Geri almak için yeniden dokun." : g.yonetici ? "Aşağıdan ilk güzergahı ekle." : "Aşağıdan bir güzergah teklif et."}</p>
   ${listed.map(r => { const k = key(r), i = mine.sira.indexOf(k), on = a && `${a.origin}-${a.dest}` === k;
-    return `<div class="item${i >= 0 ? " on" : ""}"><button class="rank" data-rank="${k}" aria-pressed="${i >= 0}"><em>${i < 0 ? "" : i + 1}</em><span><strong>${esc(routeName(r))}</strong><span class="soft">${priceText(r)}${on ? "<br><b>Grup alarmı burada</b>" : ""}</span></span><span class="soft">${points(k)} puan</span></button>
-    <div class="chips"><a class="plain" style="padding:0 13px" href="${searchUrl(r.f, r.t, w.stay)}">Uçuşlara bak</a>${g.yonetici ? `${on || form.alarm === k ? "" : `<button data-pick="${k}">Alarmı buraya kur</button>`}<button class="danger" data-do="cikar" data-route="${k}">Çıkar</button>` : ""}</div></div>`; }).join("")}</section>
-  ${g.teklifler.length ? `<section class="card"><h2>Bekleyen teklifler</h2>${full && g.yonetici ? `<p class="soft">Liste dolu. Kabul etmek için önce bir güzergah çıkar.</p>` : ""}${g.teklifler.map(r => `<div class="item"><span><strong>${esc(routeName(r))}</strong><br><span class="soft">Teklif eden: ${esc(name(r.by))}<br>${priceText(r)}</span></span>
-    ${g.yonetici ? `<div class="chips"><button data-do="kabul" data-route="${key(r)}"${full ? " disabled" : ""}>Kabul et</button><button data-do="red" data-route="${key(r)}">Reddet</button></div>` : r.by === g.ben ? `<div class="chips"><button data-do="geri-al" data-route="${key(r)}">Teklifi geri al</button></div>` : ""}</div>`).join("")}</section>` : ""}
-  <section class="card"><h2>${g.yonetici ? "Güzergah ekle" : "Güzergah teklif et"}</h2><div class="two"><label>Nereden<select name="f">${options(form.f || mine.from)}</select></label><label>Nereye<select name="t">${options(form.t, "Seç")}</select></label></div>
-  <button class="go" data-do="teklif"${g.yonetici && full ? " disabled" : ""}>${g.yonetici ? "Listeye ekle" : "Yöneticiye teklif et"}</button></section>`;
+    return `<div class="item${i >= 0 ? " on" : ""}"><button class="rank" data-rank="${k}" aria-pressed="${i >= 0}"><em>${i < 0 ? "" : i + 1}</em><span><strong>${esc(routeName(r))}</strong><span class="soft">${priceText(r, w)}${on ? "<br><b>Grup alarmı burada</b>" : ""}</span></span><span class="soft">${points(k)} puan</span></button>
+    <div class="chips"><a class="plain" href="${searchUrl(r.f, r.t, w.stay)}">Uçuşlara bak</a>${g.yonetici ? `${on || form.alarm === k ? "" : `<button data-pick="${k}">Alarmı buraya kur</button>`}<button class="danger" data-do="cikar" data-route="${k}">Çıkar</button>` : ""}</div></div>`; }).join("")}
+  ${g.teklifler.length ? `<h2>Bekleyen teklifler</h2>${full && g.yonetici ? `<p class="soft">Liste dolu. Kabul etmek için önce bir güzergah çıkar.</p>` : ""}${g.teklifler.map(r => `<div class="item"><span><strong>${esc(routeName(r))}</strong><br><span class="soft">Teklif eden: ${esc(name(r.by))}<br>${priceText(r, w)}</span></span>
+    ${g.yonetici ? `<div class="chips"><button data-do="kabul" data-route="${key(r)}"${full ? " disabled" : ""}>Kabul et</button><button data-do="red" data-route="${key(r)}">Reddet</button></div>` : r.by === g.ben ? `<div class="chips"><button data-do="geri-al" data-route="${key(r)}">Teklifi geri al</button></div>` : ""}</div>`).join("")}` : ""}
+  ${g.yonetici && full ? "" : `<div class="two"><label>Nereden<select name="f">${options(form.f || mine.from)}</select></label><label>Nereye<select name="t">${options(form.t, "Seç")}</select></label></div>
+  <button class="${g.guzergahlar.length ? "plain" : "go"}" data-do="teklif">${g.yonetici ? "Güzergah ekle" : "Yöneticiye teklif et"}</button>`}</section>`;
+}
+function alarmSection(mine, w) {
+  const a = g.alarm, chosen = g.yonetici && form.alarm && g.guzergahlar.find(r => key(r) === form.alarm), now = chosen && routeBest(chosen, w), on = mine.bildirim && thisDevice;
+  return `<section><h2>Grubun alarmı</h2>${alarmHtml(a, g.yonetici && a ? `<div class="two"><button class="plain" data-do="alarm-degis">Limiti değiştir</button><button class="plain" data-do="alarm-sil">Alarmı kaldır</button></div>` : "")}
+  ${chosen ? `<div class="item" id="alarmForm"><strong>${esc(routeName(chosen))} için alarm</strong><p class="soft">${now ? `Seçili tarihlerde en ucuz ${tl(now.price)}.` : "Bu tarihler için kayıtlı fiyat yok."} Limit bir kişinin gidiş ve dönüş toplamıdır. Tarihleri güzergahların üstünden değiştirebilirsin.</p>
+    <label>Bu fiyata inince haber ver (TL)<input name="limit" inputmode="numeric" maxlength="7" value="${esc(form.limit ?? (now ? Math.max(100, Math.floor(now.price * .9 / 100) * 100) : ""))}"></label><button class="go" data-do="alarm">${a ? "Alarmı bununla değiştir" : "Alarmı kur"}</button></div>` : ""}
+  <button class="plain" data-do="${on ? "bildirim-kapat" : "bildirim"}">${on ? "Bu cihazda bildirim açık, kapat" : "Bu cihazda bildirimi aç"}</button>
+  ${mine.bildirim && !on ? `<p class="soft">Bildirimin başka bir cihazında açık. Buradan açarsan oraya gitmez.</p>` : ""}</section>`;
+}
+function membersHtml() {
+  const link = `${location.origin}${location.pathname}#davet=${g.id}.${g.kod}`;
+  const text = `Seni "${g.ad}" grubuna çağırıyorum. Nereyi keşfetmek istediğini yaz, en ucuz yeri birlikte seçelim:\n${link}`;
+  const title = encodeURIComponent(g.ad + " gezi grubu"), body = encodeURIComponent(text);
+  // Telefonda mailto kullanıcının mail uygulamasını açar, bilgisayarda çoğu zaman Outlook'u; orada Gmail ayrıca sunulur
+  const phone = /Android|iPhone|iPad|iPod/.test(navigator.userAgent), mail = `<a class="plain" href="mailto:?subject=${title}&body=${body}">${phone ? "Maille gönder" : "Başka mail"}</a>`;
+  return `<section><h2>Üyeler: ${g.uyeler.length} / ${g.sinir.uye}</h2>${g.uyeler.map(u => `<div class="line"><span><strong>${esc(u.ad)}${u.no === g.ben ? " (sen)" : ""}</strong><span class="soft">${esc(AIRPORTS[u.from])}${u.no === g.lider ? ", yönetici" : ""}${u.bildirim ? ", bildirimi açık" : ""}</span></span>
+    ${g.yonetici && u.no !== g.ben ? `<span class="chips"><button data-do="devret" data-no="${u.no}" data-ad="${esc(u.ad)}">Yönetici yap</button><button class="danger" data-do="uye-cikar" data-no="${u.no}" data-ad="${esc(u.ad)}">Çıkar</button></span>` : ""}</div>`).join("")}
+  ${g.yonetici ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${body}">WhatsApp'tan davet et</a>
+    <div class="${window.RotaUygulama ? "" : "two"}">${window.RotaUygulama ? "" : phone ? mail : `<a class="plain" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&fs=1&su=${title}&body=${body}">Gmail ile gönder</a>${mail}`}<button class="plain" data-copy="${esc(text)}">Daveti kopyala</button></div>
+    <p class="soft">Bağlantı kime ulaşırsa grubu görüp katılabilir. Yanlış kişiye gittiyse <button class="link" style="min-height:0" data-do="kod-yenile">bağlantıyı yenile</button>, eskisi çalışmaz.</p>` : ""}</section>`;
+}
+// Mail ile giriş gelince "Başka cihazda aç" kalkacak; o zamana kadar gruba ikinci cihazdan girmenin tek yolu
+function footHtml() {
+  const move = g.tasi && `${location.origin}${location.pathname}#tasi=${g.id}.${g.tasi}`;
+  return `<section>${move ? `<p class="soft">Bu bağlantıyı diğer cihazında veya Chrome'da aç. 15 dakika ve bir kez geçerlidir, kimseyle paylaşma.</p><div class="bubble">${esc(move)}</div><button class="plain" data-copy="${esc(move)}">Kopyala</button>` : ""}
+  <div class="foot"><button class="link" data-do="tasi-kod">${move ? "Yeni bağlantı oluştur" : "Başka cihazda aç"}</button>${g.yonetici ? `<button class="link danger" data-do="sil">Grubu sil</button>` : `<button class="link danger" data-do="ayril">Gruptan ayrıl</button>`}</div></section>`;
 }
 function draw() {
-  const mine = g.uyeler.find(u => u.no === g.ben);
-  form = { ad: mine.ad, from: mine.from, ...form };
-  $("app").innerHTML = `<header><h1>${esc(g.ad)}</h1><p class="soft">${g.uyeler.length} kişi. <a href="./">Rota Avcısı ana sayfası</a></p></header>
-  <nav class="tabs" role="tablist">${[["grup", "Grubum"], ["yer", "Ucuz yerler"], ["oy", "Güzergahlar"]].map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${t}${k === "oy" && g.yonetici && g.teklifler.length ? ` (${g.teklifler.length})` : ""}</button>`).join("")}</nav>
-  ${{ grup: groupTab, yer: placesTab, oy: routesTab }[tab]()}`;
+  const mine = g.uyeler.find(u => u.no === g.ben), w = windowNow();
+  $("app").innerHTML = `<header>${HOME}
+  ${form.grup === undefined ? `<div class="line"><h1>${esc(g.ad)}</h1>${g.yonetici ? `<button class="plain" data-do="ad-ac">Adı değiştir</button>` : ""}</div>`
+    : `<label>Grubun yeni adı<input name="grup" maxlength="30" value="${esc(form.grup)}"></label><div class="two"><button class="go" data-do="ad">Kaydet</button><button class="plain" data-do="ad-kapat">Vazgeç</button></div>`}
+  <label>Nereden uçuyorsun?<select name="havalimanim">${options(mine.from)}</select></label></header>
+  <nav class="tabs" role="tablist">${[["grup", "Grubum"], ["yer", "Ucuz yerler"]].map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${t}${k === "grup" && g.yonetici && g.teklifler.length ? ` (${g.teklifler.length})` : ""}</button>`).join("")}</nav>
+  ${tab === "yer" ? placesTab() : `<div class="card big">${routesHtml(mine, w)}${alarmSection(mine, w)}${membersHtml()}${footHtml()}</div>`}`;
   loadPrices();
 }
 
@@ -314,7 +342,7 @@ async function checkDevice() {
   } catch { thisDevice = false; }
 }
 async function turnOn() {
-  if (window.RotaUygulama) throw new Error("Grup bildirimi uygulamada henüz yok. Grubum sekmesinden bağlantı oluşturup Chrome'da aç.");
+  if (window.RotaUygulama) throw new Error("Grup bildirimi uygulamada henüz yok. Sayfanın altındaki Başka cihazda aç ile bağlantı alıp Chrome'da aç.");
   if (!pushReady && isApple) { // Ana Ekrandaki sayfanın kaydı ayrıdır: adresteki tek kullanımlık bağlantıyla aynı gruba girer
     const { grup } = await send("tasi-kod");
     history.replaceState(null, "", `#tasi=${grup.id}.${grup.tasi}`);
@@ -336,9 +364,15 @@ async function turnOn() {
 // ---- Dokunuşlar ----
 const ACTIONS = {
   kur: () => run(async () => enter(await api("grup", { islem: "kur", yonetim: localStorage.getItem("ra_yonetim"), ad: form.grup, uye: { ad: form.ad, from: form.from } })), "Grup kuruldu. Şimdi arkadaşlarını davet et."),
-  katil: () => run(async () => enter(await api("grup", { islem: "katil", id: invite.id, kod: invite.kod, uye: { ad: form.ad, from: form.from } })), "Gruba katıldın."),
-  profil: () => run(() => send("profil", { uye: { ad: form.ad, from: form.from } }), "Kaydedildi."),
-  ad: () => run(() => send("ad", { ad: form.grup ?? g.ad }), "Kaydedildi."),
+  katil: () => run(async () => enter(await api("grup", { islem: "katil", id: invite.id, kod: invite.kod, uye: { ad: form.ad, from: form.from } })), "Gruba katıldın.").then(() => { // katılmadan önce dokunduğu güzergah seçilir
+    const sec = g && invite && invite.sec;
+    if (g) invite = null;
+    if (sec) run(() => send("sira", { liste: [sec] }));
+  }),
+  "katil-ac": d => { invite.katil = true; invite.sec = d.sec; drawInvite(); $("joinForm").scrollIntoView({ behavior: "smooth", block: "center" }); },
+  "ad-ac": () => { form.grup = g.ad; draw(); document.querySelector("[name=grup]").focus(); },
+  "ad-kapat": () => { delete form.grup; draw(); },
+  ad: () => run(() => (async () => { const r = await send("ad", { ad: form.grup }); delete form.grup; return r; })(), "Kaydedildi."),
   bildirim: () => run(turnOn, "Bildirim açıldı."),
   "bildirim-kapat": () => run(async () => { const r = await send("bildirim"); thisDevice = false; return r; }, "Bildirim kapatıldı."),
   "alarm-degis": () => { form.alarm = `${g.alarm.origin}-${g.alarm.dest}`; form.limit = String(g.alarm.limit); pickWindow(g.alarm); draw(); $("alarmForm")?.scrollIntoView({ behavior: "smooth" }); },
@@ -386,7 +420,7 @@ $("app").addEventListener("click", e => {
     when.kind = d.when;
     if (d.when === "oz" && !when.from) Object.assign(when, { from: addDays(today(), 14), to: addDays(today(), 44) });
     delete form.limit;
-    return draw();
+    return show();
   }
   if (d.pick) { form.alarm = d.pick; delete form.limit; draw(); return $("alarmForm").scrollIntoView({ behavior: "smooth" }); }
   if (d.rank) {
@@ -397,9 +431,10 @@ $("app").addEventListener("click", e => {
 $("app").addEventListener("input", e => { if (e.target.name && !/^(wfrom|wto|stay)$/.test(e.target.name)) form[e.target.name] = e.target.value; });
 $("app").addEventListener("change", e => {
   const { name, value } = e.target;
+  if (name === "havalimanim") return run(() => send("profil", { uye: { ad: g.uyeler.find(u => u.no === g.ben).ad, from: value } }), "Havalimanın değişti.").then(() => g && draw());
   if (name === "wfrom") when.from = value; else if (name === "wto") when.to = value; else if (name === "stay") when.stay = Number(value); else return;
   delete form.limit;
-  draw();
+  show();
 });
 
 // ---- Açılış ve yenileme ----
@@ -415,7 +450,7 @@ async function refresh() {
 async function open() {
   const [, kind, id, kod] = /^#(davet|tasi)=([a-f0-9]{24})\.([a-f0-9]{16})$/.exec(location.hash) || [];
   if (me && id && id !== me.id) toast("Zaten bir gruptasın. Başka gruba katılmak için önce bundan ayrıl.", true);
-  if (!me && kind === "davet") return drawInvite(id, kod);
+  if (!me && kind === "davet") return openInvite(id, kod);
   try {
     if (!me && kind === "tasi") enter(await api("grup", { islem: "tasi", id, kod }));
     if (!me) return drawStart();
