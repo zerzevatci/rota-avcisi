@@ -786,7 +786,7 @@
       <div class="field"><label for="alarmEnd">En geç tarih</label><input id="alarmEnd" type="date" onchange="renderAlarmNow()" /></div>
     </div>
     <div class="field">
-      <label for="alarmLimit">Bu fiyata inince haber ver (TL)</label>
+      <label id="alarmLimitLabel" for="alarmLimit">Bu fiyata inince haber ver (TL)</label>
       <input id="alarmLimit" type="text" inputmode="numeric" autocomplete="off" placeholder="Limit fiyat" oninput="alarmDraft.typed = true; renderAlarmNow()" />
     </div>
     <div class="field" id="alarmEveryField">
@@ -1026,6 +1026,11 @@
       "tek yön": "one way",
       "Eşleşen havalimanı yok": "No matching airport",
       "Limit {0}": "Limit {0}",
+      "Gidiş + dönüş toplam limiti {0}": "Round trip total limit {0}",
+      "Gidiş + dönüş toplamı": "Round trip total",
+      "Gidiş + dönüş toplamı bu fiyata inince haber ver (TL)": "Notify me when the round trip total drops to (TL)",
+      "Gidiş {0} + dönüş {1}": "Outbound {0} + return {1}",
+      "toplam {0}": "total {0}",
       "Son fiyat: {0}, {1} görüldü.": "Last price: {0}, seen {1}.",
       "Fiyatlar hızlı değişebilmektedir.": "Prices can change quickly.",
       "Önümüzdeki 7 gün için fiyatlar hızlı değişebilmektedir.": "Prices for the next 7 days can change quickly.",
@@ -1376,7 +1381,7 @@
         : favs.map((f, i) => `
           <span class="fav-chip" onclick="useFav(${i})">${routeText(f)}
             ${sameTrip(alarm, f)
-              ? `<button class="fav-bell on" onclick="event.stopPropagation(); openAlarm(getFavs()[${i}])">🔔 ${money(alarm.limit)}</button>`
+              ? `<button class="fav-bell on" onclick="event.stopPropagation(); openAlarm(getFavs()[${i}])">🔔 ${alarm.rt ? t("toplam {0}", money(alarm.limit)) : money(alarm.limit)}</button>`
               : `<button class="fav-bell" onclick="event.stopPropagation(); openAlarm(getFavs()[${i}])" aria-label="${t("Alarm kur")}">${alarm ? "🔔" : t("🔔 Alarm kur")}</button>`}
             <span class="fav-del" role="button" aria-label="${t("Favoriden kaldır")}" onclick="event.stopPropagation(); removeFav(${i})">✕</span>
           </span>`).join("");
@@ -1457,9 +1462,9 @@
       const [icon, name] = EVERY[alarm.every] || EVERY.gun;
       $("alarmCard").innerHTML = `
         <strong>${esc(airportText(alarm.origin))} ${alarm.rt ? "⇄" : "→"} ${esc(airportText(alarm.dest))}${alarm.rt ? `, ${t("{0} gün", alarm.stay)}` : ""}</strong>
-        <small>${t("Limit {0}", money(alarm.limit))}${alarm.dest === ANY ? "" : ` • ${icon} ${t(name)}`}${alarm.to ? ` • ${niceDate(alarm.from)} – ${niceDate(alarm.to)}` : ""}${alarm.wk ? ` • ${t("cuma – pazar")}` : ""}</small>
+        <small>${t(alarm.rt ? "Gidiş + dönüş toplam limiti {0}" : "Limit {0}", money(alarm.limit))}${alarm.dest === ANY ? "" : ` • ${icon} ${t(name)}`}${alarm.to ? ` • ${niceDate(alarm.from)} – ${niceDate(alarm.to)}` : ""}${alarm.wk ? ` • ${t("cuma – pazar")}` : ""}</small>
         ${alarm.lastPrice
-          ? `<b>${money(alarm.lastPrice)}</b>${alarm.lastDest ? `<small>${esc(airportText(alarm.lastDest))}</small>` : ""}<small>${t("Son fiyat: {0}, {1} görüldü.", dateText({ date: alarm.lastDate }, alarm), ago(alarm.lastCheck))} ${t("Anlık fiyatlar değişebilmektedir.")}</small>${firstPriceHtml(alarm)}`
+          ? `<b>${money(alarm.lastPrice)}</b>${alarm.rt ? `<small>${t("Gidiş + dönüş toplamı")}</small>` : ""}${alarm.lastDest ? `<small>${esc(airportText(alarm.lastDest))}</small>` : ""}<small>${t("Son fiyat: {0}, {1} görüldü.", dateText({ date: alarm.lastDate }, alarm), ago(alarm.lastCheck))} ${t("Anlık fiyatlar değişebilmektedir.")}</small>${firstPriceHtml(alarm)}`
           : `<small>${t("Henüz kayıtlı fiyat yok.")}</small>`}
         <div class="row">
           <button class="btn-search" onclick="refreshAlarm()">${t("Son fiyatları gör")}</button>
@@ -1525,6 +1530,7 @@
       $("alarmFromField").style.display = any ? "" : "none";
       $("alarmEveryField").style.display = any ? "none" : "";
       $("alarmNote").textContent = t(any ? "Alarm ek arama yapmaz: uygulamada yapılan aramalarda limitine inen bir yer görülünce haber verilir." : "Fiyat seçtiğin sıklıkta taranır. Arada yapılan bir aramada fiyat limitine inerse hemen haber verilir. Fiyatlar anlık olarak değişebilir.");
+      $("alarmLimitLabel").textContent = t(trip.rt ? "Gidiş + dönüş toplamı bu fiyata inince haber ver (TL)" : "Bu fiyata inince haber ver (TL)");
       if (any) $("alarmFrom").innerHTML = originOptions(trip.origin);
       showAlarmRoute();
       setEvery(same && EVERY[old.every] ? old.every : "gun");
@@ -1597,7 +1603,7 @@
       else if (error) box.innerHTML = `<small>${esc(t("Şu anki en ucuz fiyat alınamadı: {0}", error))}</small>`;
       else if (!w) box.innerHTML = `<small>${t("Tarih aralığını düzelt.")}</small>`;
       else if (!best) box.innerHTML = `<small>${any ? t("Bu kalkıştan henüz kayıtlı fiyat yok. İlk uygun fiyat görülünce haber veririz.") : w.to ? t("Bu rota ve tarihlerde fiyat bulunamadı.") : t("Önümüzdeki {0} günde fiyat bulunamadı.", w.days)}</small>`;
-      else box.innerHTML = `<small>${label}</small><b>${money(best.price, best.currency)}</b><small>${any ? esc(airportText(best.dest)) + ", " : ""}${t("{0}, {1} görüldü", dateText(best, trip), ago(best.at || json.fetchedAt))}</small>`;
+      else box.innerHTML = `<small>${label}</small><b>${money(best.price, best.currency)}</b>${best.out && best.ret ? `<small>${t("Gidiş {0} + dönüş {1}", money(best.out), money(best.ret))}</small>` : ""}<small>${any ? esc(airportText(best.dest)) + ", " : ""}${t("{0}, {1} görüldü", dateText(best, trip), ago(best.at || json.fetchedAt))}</small>`;
 
       if (any && best && limit >= best.price) alarmMsg(t("Bu bütçeye şu an zaten yer var: {0}, {1}. Daha düşük bir fiyat yaz.", airportText(best.dest), money(best.price)), true);
       else if (best && limit >= best.price) alarmMsg(t("Fiyat şu an zaten limitinin içinde. İlk taramada bildirim gelir."));
