@@ -54,6 +54,10 @@ a.plain{display:grid;place-items:center;text-decoration:none}
 .item.on{border-color:var(--blue);background:#eff6ff}
 .ask{display:grid;gap:10px;border-top:1.5px solid #dbe3ed;padding-top:12px}
 .chips .bell{background:var(--deep);border-color:var(--deep);color:#fff}
+.cutoff{font-size:14px;color:#334155;font-weight:700;border-top:2px dashed #94a3b8;padding-top:10px}
+.move{flex-wrap:nowrap}
+button.home{border:0}
+h1 .soft{font-size:18px;font-weight:700}
 h3{margin:4px 0 0;font-size:16px;font-weight:800;color:#334155}
 .line strong{display:block;font-size:17px;font-weight:800}
 .line{display:flex;justify-content:space-between;gap:10px;align-items:center}
@@ -91,8 +95,8 @@ const AIRPORTS = {
   VAN: "Van Ferit Melen", YEI: "Bursa Yenişehir", ONQ: "Zonguldak Çaycuma",
 };
 const NAMES = Object.entries(AIRPORTS).sort((a, b) => a[1].localeCompare(b[1], "tr"));
-const cityOf = code => code === "SAW" ? "IST" : code; // İstanbul'un iki havalimanı tek buluşma yeridir
-const cityName = code => cityOf(code) === "IST" ? "İstanbul" : AIRPORTS[code] || code;
+// Satırda ve başlıkta kısa ad: "Ankara". Aynı şehirde iki havalimanı olanlar tam yazılır
+const cityName = code => /^(SAW|GZP)$/.test(code) ? AIRPORTS[code] : code === "IST" ? "İstanbul (İST)" : (AIRPORTS[code] || code).split(" ")[0];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const tl = n => `${Math.round(n).toLocaleString("tr-TR")} TL`;
@@ -100,9 +104,6 @@ const DAY = 86400000;
 const today = () => new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
 const addDays = (s, n) => new Date(Date.parse(s + "T00:00:00Z") + n * DAY).toISOString().slice(0, 10);
 const nice = s => new Date(s + "T00:00:00Z").toLocaleDateString("tr-TR", { day: "numeric", month: "short", weekday: "short", timeZone: "UTC" });
-const place = code => AIRPORTS[code] || "Havalimanı seçilmedi";
-const key = r => `${r.f}-${r.t}`;
-const routeName = r => `${AIRPORTS[r.f]} ⇄ ${AIRPORTS[r.t]}`;
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const write = (k, v) => { try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); return true; } catch { return false; } };
 
@@ -166,7 +167,7 @@ function enter({ anahtar, grup }) {
 
 // ---- Fiyatlar: yalnızca daha önce aranmış olanlar, yeni arama harcamaz ----
 async function loadPrices() {
-  const need = [...new Set(g ? [...g.uyeler.map(u => u.from), ...g.guzergahlar.map(r => r.f)] : invite.guzergahlar.map(r => r.f))].filter(c => c && !prices.has(c));
+  const need = [(g || invite).from].filter(c => c && !prices.has(c));
   if (!need.length) return;
   for (const c of need) prices.set(c, null);
   const days = leg => new Map(leg ? leg.prices.map((p, i) => [addDays(leg.start, i), p]).filter(([, p]) => p > 0) : []);
@@ -197,35 +198,14 @@ function routeBest(r, w) {
   }
   return best;
 }
-// Herkesin toplamı en ucuz yerler. Birinin fiyatı bilinmiyorsa yer yine görünür ama eksik olduğu yazar.
-function meetingPlaces(w) {
-  if (!windowOk(w)) return [];
-  const known = new Map(), dates = starts(w); // buluşma yeri -> havalimanları
-  for (const u of g.uyeler) for (const code of (prices.get(u.from) || new Map()).keys()) known.set(cityOf(code), [...new Set([...(known.get(cityOf(code)) || []), code])]);
-  return [...known].map(([city, codes]) => {
-    let best = null;
-    for (const date of dates) {
-      let sum = 0;
-      const missing = [], legs = g.uyeler.map(u => {
-        if (cityOf(u.from) === city) return { u, home: true, price: 0 };
-        const found = codes.map(t => ({ t, price: priceOn(u.from, t, date, w.stay) })).filter(x => x.price).sort((a, b) => a.price - b.price)[0];
-        if (!found) missing.push(u);
-        else sum += found.price;
-        return { u, ...found };
-      });
-      if (sum && (!best || missing.length < best.missing.length || (missing.length === best.missing.length && sum < best.sum))) best = { city, codes, date, sum, missing, legs };
-    }
-    return best;
-  }).filter(Boolean).sort((a, b) => a.missing.length - b.missing.length || a.sum - b.sum);
-}
 const datesText = (date, stay) => `${nice(date)} – ${nice(addDays(date, stay))}`;
 const searchUrl = (f, t, stay) => `./?rota=${f}-${t}&gun=90&kal=${stay}`;
 
 // ---- Ekranlar ----
-const options = (pick, empty) => (empty ? `<option value="">${empty}</option>` : "") + NAMES.map(([c, n]) => `<option value="${c}"${c === pick ? " selected" : ""}>${n}</option>`).join("");
+const options = (pick, empty, skip = []) => (empty ? `<option value="">${empty}</option>` : "") + NAMES.filter(([c]) => !skip.includes(c)).map(([c, n]) => `<option value="${c}"${c === pick ? " selected" : ""}>${n}</option>`).join("");
 const typing = () => { const el = document.activeElement; return !!el && /^(INPUT|SELECT)$/.test(el.tagName); };
-const PRIVACY = `<p class="soft">Havalimanın yalnızca grup üyelerine görünür. Davet bağlantısını açan kişi favori şehirleri, alarmı ve liderin adını görür. Telefon ve mail istenmez. Gruptan ayrılınca bilgilerin silinir, 6 ay açılmayan grup kendiliğinden silinir.</p>`;
-const nameField = () => `<label>Adın<input name="ad" maxlength="20" autocomplete="nickname" value="${esc(form.ad || "")}"></label>`;
+const PRIVACY = `<p class="soft">Davet bağlantısını açan kişi grubun şehirlerini, alarmını ve liderin adını görür, üyelerin adını yalnızca üyeler görür. Telefon ve mail istenmez. Gruptan ayrılınca bilgilerin silinir, 6 ay açılmayan grup kendiliğinden silinir.</p>`;
+const nameField = () => `<label>Senin adın<input name="ad" maxlength="20" autocomplete="nickname" value="${esc(form.ad || "")}"></label>`;
 const saveMember = (ad, from) => { member = { ad, from }; write("ra_ben", member); };
 
 // Grup kurma sırası: düğme -> (üye değilse) üye ol -> grup adı -> grubun sayfası
@@ -233,11 +213,12 @@ const HOME = `<a class="home" href="./">← Ana sayfa</a>`;
 function drawStart(text) {
   invite = null;
   const admin = localStorage.getItem("ra_yonetim"), step = !form.basla ? "" : member ? "grup" : "uye";
-  $("app").innerHTML = `<header>${HOME}<h1>Seyahat grubu</h1><p class="soft">Arkadaşlarınla nereye gideceğinizi birlikte seçin, fiyatı düşünce haber alın.</p></header>
+  $("app").innerHTML = `<header>${step ? `<button class="home" data-do="geri">← Geri</button>` : HOME}<h1>${step === "uye" ? "Üye ol" : step === "grup" ? "Grubunu oluştur" : "Seyahat grubu"}</h1>
+  <p class="soft">${step === "uye" ? "Bir kez yazman yeterli, sonra bir daha sorulmaz. Arkadaşların seni bu adla görür." : step === "grup" ? "Bir ad ver, sonra arkadaşlarını davet et." : "Arkadaşlarınla nereye gideceğinizi birlikte seçin, fiyatı düşünce haber alın."}</p></header>
   ${text ? `<section class="card"><p>${esc(text)}</p></section>` : ""}
   ${!admin ? `<section class="card"><h2>Bir grupta değilsin</h2><p>Katılmak için grubun liderinden davet bağlantısı iste.</p></section>`
-    : step === "uye" ? `<section class="card"><h2>Üye ol</h2>${nameField()}<label>Sana yakın havalimanı (istersen)<select name="from">${options(form.from, "Seç")}</select></label><button class="go" data-do="uye-ol">Üye ol</button>${PRIVACY}</section>`
-    : step === "grup" ? `<section class="card"><h2>Merhaba ${esc(member.ad)}</h2><label>Grubun adı ne olsun?<input name="grup" maxlength="30" placeholder="Ev arkadaşları" value="${esc(form.grup || "")}"></label><button class="go" data-do="kur">Oluştur</button></section>`
+    : step === "uye" ? `<section class="card">${nameField()}<label>Sana yakın havalimanı (istersen)<select name="from">${options(form.from ?? member?.from, "Seç")}</select></label><button class="go" data-do="uye-ol">Üye ol</button>${PRIVACY}</section>`
+    : step === "grup" ? `<section class="card"><label>Grubun adı<input name="grup" maxlength="30" placeholder="Örnek: Ev arkadaşları" value="${esc(form.grup || "")}"></label>${member.from ? "" : `<label>Nereden uçacaksınız?<select name="kalkis">${options(form.kalkis, "Seç")}</select></label>`}<button class="go" data-do="kur">Grubu oluştur</button></section>`
     : `<button class="go" data-do="basla">Seyahat grubu oluştur</button>`}`;
 }
 // Davetle gelen önce grubu görür; bir şey yapmak isteyince üye olur. Üyeyse tek dokunuşla katılır
@@ -250,21 +231,22 @@ async function openInvite(id, kod) {
 }
 function drawInvite() {
   const w = windowNow(), full = invite.kisi >= invite.sinir.uye;
-  $("app").innerHTML = `<header>${HOME}<h1>${esc(invite.ad)}</h1><p class="soft">${esc(invite.yonetici)} seni bu gruba çağırıyor. Grupta ${invite.kisi} kişi var.</p></header>
+  $("app").innerHTML = `<header>${HOME}<h1>${esc(invite.ad)} <span class="soft">${esc(cityName(invite.from))}</span></h1><p class="soft">${esc(invite.yonetici)} seni bu gruba çağırıyor. Grupta ${invite.kisi} kişi var.</p></header>
   ${full ? `<section class="card"><p>Grup dolu, şimdilik yalnızca bakabilirsin.</p></section>`
     : invite.katil ? `<section class="card" id="joinForm"><h2>${invite.sec ? "Seçmek için üye ol" : "Üye ol ve katıl"}</h2>${nameField()}<button class="go" data-do="katil">Katıl</button>${PRIVACY}</section>`
     : `<button class="go" data-do="katil-ac">Gruba katıl</button>`}
   <div class="card big"><section><h2>Favori şehirler</h2>${invite.guzergahlar.length ? whenHtml() : ""}
-  ${ranked(invite.guzergahlar, r => r.secen, r => `<div class="item"><div class="line"><span><strong>${esc(routeName(r))}</strong><span class="soft">${priceText(r, w)}<br>${r.secen} kişi seçti</span></span>${full ? "" : `<button class="plain" data-do="katil-ac" data-sec="${key(r)}">Ben de seç</button>`}</div></div>`) || `<p class="soft">Henüz şehir seçilmedi.</p>`}
-  ${full || invite.guzergahlar.length >= invite.sinir.guzergah ? "" : `<button class="plain" data-do="katil-ac">+ Yeni favori ekle</button>`}</section>
-  <section><h2>Grubun alarmı</h2>${alarmHtml(invite.alarm)}${invite.alarm && !full ? `<button class="plain" data-do="katil-ac">Bana da haber ver</button>` : ""}</section></div>`;
+  ${listHtml(invite, (r, i) => `<div class="item"><div class="line"><span><strong>${i + 1}. ${esc(cityName(r.t))}</strong><span class="soft">${priceText(r, w)}<br>${r.secen} kişi seçti</span></span>${full ? "" : `<button class="plain" data-do="katil-ac" data-sec="${r.t}">Ben de seç</button>`}</div>
+    ${invite.alarm && invite.alarm.dest === r.t ? alarmHtml(invite.alarm, full ? "" : `<button class="plain" data-do="katil-ac">Bana da haber ver</button>`) : ""}</div>`) || `<p class="soft">Henüz şehir seçilmedi.</p>`}
+  ${full ? "" : `<button class="plain" data-do="katil-ac">+ Kendi şehrini ekle</button>`}</section></div>`;
   loadPrices();
 }
 const show = () => g ? draw() : drawInvite();
-// En çok seçilenden aza; ilk 3'ten sonrası "Diğerleri"
-function ranked(list, votes, row) {
-  const sorted = list.map((r, i) => ({ r, i, n: votes(r) })).sort((a, b) => b.n - a.n || a.i - b.i).map(x => row(x.r, x.n));
-  return sorted.slice(0, 3).join("") + (sorted.length > 3 ? `<h3>Diğerleri</h3>${sorted.slice(3).join("")}` : "");
+// Sıra sunucudan gelir: oylar ya da liderin dizdiği. İlk 5 grubun favorisi, sonrası adaydır
+function listHtml(x, row) {
+  const rows = x.guzergahlar.map(row), top = x.sinir.favori;
+  return rows.slice(0, 3).join("") + (rows.length > 3 ? `<h3>Diğerleri</h3>${rows.slice(3, top).join("")}` : "")
+    + (rows.length > top ? `<p class="cutoff">İlk ${top} şehir grubun favorisi. Aşağıdakiler ${x.elle ? "lider öne alınca" : "daha çok seçilince"} listeye girer.</p>${rows.slice(top).join("")}` : "");
 }
 
 function whenHtml() {
@@ -274,40 +256,42 @@ function whenHtml() {
   ${when.kind === "hs" ? "" : `<label>Kaç gece: ${when.stay}<input type="range" name="stay" min="1" max="14" value="${when.stay}"></label>`}
   ${windowOk(windowNow()) ? "" : `<p class="danger">Tarihleri düzelt: dönüş, gidiş ve gece sayısına yetmeli, en fazla 6 ay sonrası seçilebilir.</p>`}`;
 }
-function placesTab() {
-  const w = windowNow(), list = meetingPlaces(w), waiting = g.uyeler.some(u => prices.get(u.from) === null);
-  return `<section class="card"><h2>Hepinizin buluşabileceği yerler</h2>${whenHtml()}
-  <p class="soft">Toplam, herkesin gidiş dönüş biletidir. Yalnızca daha önce aranmış fiyatlar görünür, değişmiş olabilir.</p>
-  ${list.slice(0, 12).map(p => `<div class="item"><div class="line"><span><strong>${esc(cityName(p.city))}</strong><span class="soft">${datesText(p.date, w.stay)}</span></span><span class="sum">${p.missing.length ? "en az " : ""}${tl(p.sum)}</span></div>
-    <div class="soft">${p.legs.map(l => `${esc(l.u.ad)}: ${l.home ? "zaten orada" : l.price ? tl(l.price) : `<a href="${searchUrl(l.u.from, p.codes[0], w.stay)}">fiyatı henüz yok, ara</a>`}`).join("<br>")}</div></div>`).join("")
-    || `<p>${waiting ? "Fiyatlar yükleniyor..." : "Bu tarihler için kayıtlı fiyat yok. Ana sayfada havalimanından bir arama yapılınca burada görünür."}</p>`}</section>`;
+function placesTab(mine) {
+  const w = windowNow(), known = prices.get(g.from);
+  const list = [...(known || new Map()).keys()].filter(t => t !== g.from).map(t => ({ t, ...routeBest({ f: g.from, t }, w) })).filter(x => x.price).sort((a, b) => a.price - b.price);
+  return `<section class="card"><h2>${esc(cityName(g.from))} çıkışlı ucuz yerler</h2>${whenHtml()}
+  <p class="soft">Bir kişinin gidiş dönüş bileti. Yalnızca daha önce aranmış fiyatlar görünür, değişmiş olabilir.</p>
+  ${list.slice(0, 12).map(p => `<div class="item"><div class="line"><span><strong>${esc(cityName(p.t))}</strong><span class="soft">${datesText(p.date, w.stay)}</span></span><span class="sum">${tl(p.price)}</span></div>
+    <div class="chips">${mine.sira.includes(p.t) ? `<button data-do="birak" data-t="${p.t}" aria-pressed="true">✓ Seçtin</button>` : `<button data-do="sec" data-t="${p.t}">Favorime ekle</button>`}<a class="plain" href="${searchUrl(g.from, p.t, w.stay)}">Uçuşlara bak</a></div></div>`).join("")
+    || `<p>${known === null ? "Fiyatlar yükleniyor..." : "Bu tarihler için kayıtlı fiyat yok. Ana sayfada bu havalimanından bir arama yapılınca burada görünür."}</p>`}</section>`;
 }
 const priceText = (r, w) => {
   const b = routeBest(r, w);
   return b ? `${tl(b.price)} gidiş dönüş<br>${datesText(b.date, w.stay)}` : prices.get(r.f) === null ? "Fiyat yükleniyor..." : "Bu tarihler için kayıtlı fiyat yok";
 };
 function alarmHtml(a, more = "") {
-  return `<div class="lead"><b>${a ? esc(routeName({ f: a.origin, t: a.dest })) : "Henüz kurulmadı"}</b>
-  ${a ? `<span>${a.to && a.to < today() ? "Bu alarmın tarihleri geçti." : `${a.wk ? "Cuma – pazar" : `${a.stay} gece`}${a.to ? `, ${nice(a.from)} – ${nice(a.to)}` : ", önümüzdeki 90 gün"}<br>Gidiş dönüş toplamı <strong>${tl(a.limit)}</strong> veya altına inince haber gelir.`}</span>
-    <span class="soft">${a.lastPrice ? `Son görülen: ${tl(a.lastPrice)}, ${datesText(a.lastDate, a.stay)}` : "Henüz fiyat görülmedi, yarın sabah aranacak."}</span>` : `<span class="soft">${g && g.yonetici ? "Yukarıdaki şehirlerden birine alarm kur." : "Alarmı grup lideri kurar."}</span>`}${more}</div>`;
+  return `<div class="lead" id="alarmBox"><strong>Grubun alarmı burada</strong><span>${a.to && a.to < today() ? "Bu alarmın tarihleri geçti." : `${a.wk ? "Cuma – pazar" : `${a.stay} gece`}${a.to ? `, ${nice(a.from)} – ${nice(a.to)}` : ", önümüzdeki 90 gün"}<br>Gidiş dönüş toplamı <strong>${tl(a.limit)}</strong> veya altına inince haber gelir.`}</span>
+    <span class="soft">${a.lastPrice ? `Son görülen: ${tl(a.lastPrice)}, ${datesText(a.lastDate, a.stay)}` : "Henüz fiyat görülmedi, yarın sabah aranacak."}</span>${more}</div>`;
 }
 function favoritesHtml(mine, w) {
-  const a = g.alarm, picked = mine.sira.length, full = g.guzergahlar.length >= g.sinir.guzergah, max = g.sinir.kisi;
-  const voters = r => g.uyeler.filter(u => u.sira.includes(key(r)));
-  const adding = picked < max && !full && (form.ekle || !picked);
+  const a = g.alarm, picked = mine.sira.length, max = g.sinir.kisi, on = mine.bildirim && thisDevice, last = g.guzergahlar.length - 1;
+  const adding = picked < max && (form.ekle || !picked), sorting = g.yonetici && form.diz && last > 0;
+  const bell = `<button class="${on ? "plain" : "go"}" data-do="${on ? "bildirim-kapat" : "bildirim"}">${on ? "Bu cihazda bildirim açık, kapat" : "Bu cihazda bildirimi aç"}</button>${mine.bildirim && !on ? `<span class="soft">Bildirimin başka bir cihazında açık. Buradan açarsan oraya gitmez.</span>` : ""}`;
   return `<section id="favs"><h2>Favori şehirler</h2>
-  ${g.guzergahlar.length ? `<p class="soft">Sen ${picked} / ${max} seçtin. Grupta ${g.guzergahlar.length} / ${g.sinir.guzergah} şehir var.</p>${whenHtml()}` : `<p class="soft">Gitmek istediğin şehirleri ekle, en fazla ${max} tane.</p>`}
-  ${ranked(g.guzergahlar, r => voters(r).length, (r, n) => {
-    const k = key(r), on = mine.sira.includes(k), alarm = a && `${a.origin}-${a.dest}` === k;
-    return `<div class="item${on ? " on" : ""}"><div class="line"><span><strong>${esc(routeName(r))}</strong><span class="soft">${priceText(r, w)}<br>${n ? `Seçen ${n}: ${voters(r).map(u => esc(u.ad)).join(", ")}` : "Seçen yok"}</span></span></div>
-    <div class="chips"><button data-do="${on ? "birak" : "sec"}" data-route="${k}" aria-pressed="${on}">${on ? "✓ Seçtin" : "Ben de seç"}</button>
-      ${alarm ? `<button class="bell" data-do="alarm-git">Alarm kurulu</button>` : g.yonetici && !a ? `<button data-pick="${k}" aria-expanded="${form.alarm === k}">Alarm kur</button>` : ""}
-      <a class="plain" href="${searchUrl(r.f, r.t, w.stay)}">Uçuşlara bak</a>${g.yonetici ? `<button class="danger" data-do="cikar" data-route="${k}">Sil</button>` : ""}</div>
-    ${form.alarm === k && g.yonetici ? alarmForm(r, w) : ""}</div>`;
+  ${last < 0 ? `<p class="soft">Gitmek istediğin şehirleri ekle, en fazla ${max} tane.</p>` : `${whenHtml()}
+  <p class="soft">${g.elle ? "Sırayı grup lideri belirledi." : "En çok seçilen üstte, sıra seçtikçe değişir."} Sen ${picked} / ${max} şehir seçtin.</p>
+  ${g.yonetici && last > 0 ? `<div class="chips"><button data-do="diz-ac" aria-pressed="${!!sorting}">${sorting ? "Sıralamayı bitir" : "Sırayı değiştir"}</button>${g.elle ? `<button data-do="oy-sirasi">Oy sırasına dön</button>` : ""}</div>` : ""}`}
+  ${listHtml(g, (r, i) => {
+    const t = r.t, who = g.uyeler.filter(u => u.sira.includes(t)), sel = mine.sira.includes(t), alarm = a && a.dest === t;
+    return `<div class="item${sel ? " on" : ""}"><div class="line"><span><strong>${i + 1}. ${esc(cityName(t))}</strong><span class="soft">${priceText(r, w)}<br>${who.length ? `Seçen ${who.length}: ${who.map(u => esc(u.ad)).join(", ")}` : "Seçen yok"}</span></span>
+      ${sorting ? `<span class="chips move"><button data-yon="-1" data-t="${t}" aria-label="${esc(cityName(t))} yukarı"${i ? "" : " disabled"}>▲</button><button data-yon="1" data-t="${t}" aria-label="${esc(cityName(t))} aşağı"${i < last ? "" : " disabled"}>▼</button></span>` : ""}</div>
+    ${sorting ? "" : `<div class="chips"><button data-do="${sel ? "birak" : "sec"}" data-t="${t}" aria-pressed="${sel}">${sel ? "✓ Seçtin" : "Ben de seç"}</button>
+      ${g.yonetici && !a && i < g.sinir.favori ? `<button data-pick="${t}" aria-expanded="${form.alarm === t}">Alarm kur</button>` : ""}
+      <a class="plain" href="${searchUrl(r.f, t, w.stay)}">Uçuşlara bak</a>${g.yonetici ? `<button class="danger" data-do="cikar" data-t="${t}">Sil</button>` : ""}</div>
+    ${form.alarm === t && g.yonetici ? alarmForm(r, w) : alarm ? alarmHtml(a, `${bell}${g.yonetici ? `<div class="two"><button class="plain" data-do="alarm-degis">Limiti değiştir</button><button class="plain" data-do="alarm-sil">Alarmı kaldır</button></div>` : ""}`) : ""}`}</div>`;
   })}
-  ${adding ? `<div class="two"><label>Nereden<select name="f">${options(form.f || mine.from, "Seç")}</select></label><label>Nereye<select name="t">${options(form.t, "Seç")}</select></label></div><button class="go" data-do="ekle">Ekle</button>`
-    : full ? `<p class="soft">Grubun ${g.sinir.guzergah} şehri doldu. ${picked < max ? "Listedekilerden seçebilirsin." : ""}</p>`
-    : picked >= max ? `<p class="soft">${max} favorini seçtin. Değiştirmek için birinin "Seçtin" düğmesine dokun.</p>`
+  ${sorting ? "" : adding ? `<label>Nereye gitmek istersin?<select name="t">${options(form.t, "Şehir seç", [g.from, ...mine.sira])}</select></label><button class="go" data-do="ekle">Ekle</button>`
+    : picked >= max ? `<p class="soft">${max} şehrini seçtin. Değiştirmek için birinin "Seçtin" düğmesine dokun.</p>`
     : `<button class="plain" data-do="ekle-ac">+ Yeni favori ekle</button>`}</section>`;
 }
 function alarmForm(r, w) {
@@ -315,12 +299,6 @@ function alarmForm(r, w) {
   return `<div class="ask" id="alarmForm"><p class="soft">${now ? `Seçili tarihlerde en ucuz ${tl(now.price)}.` : "Bu tarihler için kayıtlı fiyat yok."} Limit bir kişinin gidiş ve dönüş toplamıdır. Tarihleri listenin üstünden değiştirebilirsin.</p>
     <label>Bu fiyata inince haber ver (TL)<input name="limit" inputmode="numeric" maxlength="7" value="${esc(form.limit ?? (now ? Math.max(100, Math.floor(now.price * .9 / 100) * 100) : ""))}"></label>
     <div class="two"><button class="go" data-do="alarm">Alarmı kur</button><button class="plain" data-do="alarm-vazgec">Vazgeç</button></div></div>`;
-}
-function alarmSection(mine) {
-  const a = g.alarm, on = mine.bildirim && thisDevice;
-  return `<section id="alarmBox"><h2>Grubun alarmı</h2>${alarmHtml(a, g.yonetici && a ? `<div class="two"><button class="plain" data-do="alarm-degis">Limiti değiştir</button><button class="plain" data-do="alarm-sil">Alarmı kaldır</button></div>` : "")}
-  <button class="plain" data-do="${on ? "bildirim-kapat" : "bildirim"}">${on ? "Bu cihazda bildirim açık, kapat" : "Bu cihazda bildirimi aç"}</button>
-  ${mine.bildirim && !on ? `<p class="soft">Bildirimin başka bir cihazında açık. Buradan açarsan oraya gitmez.</p>` : ""}</section>`;
 }
 const phone = /Android|iPhone|iPad|iPod/.test(navigator.userAgent);
 function inviteText() {
@@ -343,7 +321,7 @@ function inviteCard() {
     <button class="go" data-do="davet-kapat">${g.uyeler.find(u => u.no === g.ben).sira.length ? "Tamam" : "Tamam, favori şehirleri seç"}</button></section>`;
 }
 function membersHtml() {
-  return `<section><h2>Üyeler: ${g.uyeler.length} / ${g.sinir.uye}</h2>${g.uyeler.map(u => `<div class="line"><span><strong>${esc(u.ad)}${u.no === g.ben ? " (sen)" : ""}</strong><span class="soft">${esc(place(u.from))}${u.no === g.lider ? ", grup lideri" : ""}${u.bildirim ? ", bildirimi açık" : ""}</span></span>
+  return `<section><h2>Üyeler: ${g.uyeler.length} / ${g.sinir.uye}</h2>${g.uyeler.map(u => `<div class="line"><span><strong>${esc(u.ad)}${u.no === g.ben ? " (sen)" : ""}</strong><span class="soft">${[u.no === g.lider && "Grup lideri", u.bildirim && "Bildirimi açık"].filter(Boolean).join(", ") || "Üye"}</span></span>
     ${g.yonetici && u.no !== g.ben ? `<span class="chips"><button data-do="devret" data-no="${u.no}" data-ad="${esc(u.ad)}">Lider yap</button><button class="danger" data-do="uye-cikar" data-no="${u.no}" data-ad="${esc(u.ad)}">Çıkar</button></span>` : ""}</div>`).join("")}</section>`;
 }
 // Mail ile giriş gelince "Başka cihazda aç" kalkacak; o zamana kadar gruba ikinci cihazdan girmenin tek yolu
@@ -355,13 +333,12 @@ function footHtml() {
 function draw() {
   const mine = g.uyeler.find(u => u.no === g.ben), w = windowNow();
   $("app").innerHTML = `<header>${HOME}
-  ${form.grup === undefined ? `<div class="line"><h1>${esc(g.ad)}</h1>${g.yonetici ? `<button class="plain" data-do="ad-ac">Adı değiştir</button>` : ""}</div>`
-    : `<label>Grubun yeni adı<input name="grup" maxlength="30" value="${esc(form.grup)}"></label><div class="two"><button class="go" data-do="ad">Kaydet</button><button class="plain" data-do="ad-kapat">Vazgeç</button></div>`}
-  <label>Nereden uçuyorsun?<select name="havalimanim">${options(mine.from, mine.from ? "" : "Seç")}</select></label>
+  ${form.grup === undefined ? `<div class="line"><h1>${esc(g.ad)} <span class="soft">${esc(cityName(g.from))}</span></h1>${g.yonetici ? `<button class="plain" data-do="ad-ac">Değiştir</button>` : ""}</div>`
+    : `<label>Grubun adı<input name="grup" maxlength="30" value="${esc(form.grup)}"></label><label>Nereden uçuyorsunuz?<select name="kalkis">${options(form.kalkis ?? g.from)}</select></label><div class="two"><button class="go" data-do="ad">Kaydet</button><button class="plain" data-do="ad-kapat">Vazgeç</button></div>`}
   ${g.yonetici && !form.davet && g.uyeler.length < g.sinir.uye ? `<button class="${g.uyeler.length > 1 ? "plain" : "go"}" data-do="davet-ac">+ Üye ekle</button>` : ""}</header>
   ${g.yonetici && form.davet ? inviteCard() : ""}
   <nav class="tabs" role="tablist">${[["grup", "Grubum"], ["yer", "Ucuz yerler"]].map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${t}</button>`).join("")}</nav>
-  ${tab === "yer" ? placesTab() : `<div class="card big">${favoritesHtml(mine, w)}${alarmSection(mine)}${membersHtml()}${footHtml()}</div>`}`;
+  ${tab === "yer" ? placesTab(mine) : `<div class="card big">${favoritesHtml(mine, w)}${membersHtml()}${footHtml()}</div>`}`;
   loadPrices();
 }
 
@@ -397,26 +374,26 @@ async function turnOn() {
 // ---- Dokunuşlar ----
 const ACTIONS = {
   basla: () => { form.basla = true; drawStart(); document.querySelector("#app input").focus(); },
+  geri: () => { delete form.basla; drawStart(); },
   "uye-ol": () => {
     const ad = (form.ad || "").trim();
     if (!ad) return toast("Adını yaz.", true);
-    saveMember(ad, form.from || "");
+    saveMember(ad, form.from ?? member?.from ?? "");
     drawStart();
     document.querySelector("[name=grup]").focus();
   },
-  kur: () => run(async () => enter(await api("grup", { islem: "kur", yonetim: localStorage.getItem("ra_yonetim"), ad: form.grup, uye: member })), "Grup oluşturuldu. Şimdi üye ekle."),
-  // Üyelikte yakın havalimanı varsa o, yoksa liderinki yazılır; davetle gelene sorulmaz
+  kur: () => run(async () => enter(await api("grup", { islem: "kur", yonetim: localStorage.getItem("ra_yonetim"), ad: form.grup, from: form.kalkis ?? member.from, uye: { ad: member.ad } })), "Grup oluşturuldu. Şimdi üye ekle."),
   katil: async () => {
     const ad = (form.ad || "").trim(), sec = invite.sec;
     if (!ad) return toast("Adını yaz.", true);
     await run(async () => {
-      const r = enter(await api("grup", { islem: "katil", id: invite.id, kod: invite.kod, uye: { ad, from: member ? member.from : "" } }));
+      const r = enter(await api("grup", { islem: "katil", id: invite.id, kod: invite.kod, uye: { ad } }));
       saveMember(ad, member ? member.from : "");
       return r;
     }, "Gruba katıldın.");
     if (!g) return;
     invite = null;
-    if (sec) ACTIONS.sec({ route: sec });
+    if (sec) ACTIONS.sec({ t: sec });
   },
   "katil-ac": d => {
     invite.sec = d.sec;
@@ -429,20 +406,19 @@ const ACTIONS = {
   "davet-kapat": () => { delete form.davet; tab = "grup"; draw(); $("favs").scrollIntoView({ behavior: "smooth", block: "start" }); },
   "ekle-ac": () => { form.ekle = true; draw(); },
   ekle: () => {
-    const f = form.f || g.uyeler.find(u => u.no === g.ben).from, t = form.t;
-    if (!f) return toast("Nereden uçacağını seç.", true);
+    const { t } = form;
     if (!t) return toast("Nereye gitmek istediğini seç.", true);
-    if (f === t) return toast("Kalkış ve varış aynı olamaz.", true);
-    run(async () => { const r = await send("sec", { f, t }); delete form.t; delete form.ekle; return r; }, "Favorilere eklendi.");
+    run(async () => { const r = await send("sec", { t }); delete form.t; delete form.ekle; return r; }, "Favorilere eklendi.");
   },
-  "alarm-git": () => $("alarmBox").scrollIntoView({ behavior: "smooth", block: "center" }),
+  "diz-ac": () => { form.diz = !form.diz; draw(); },
+  "oy-sirasi": () => run(() => send("oy-sirasi"), "Sıra yeniden oylara göre."),
   "alarm-vazgec": () => { delete form.alarm; delete form.limit; draw(); },
   "ad-ac": () => { form.grup = g.ad; draw(); document.querySelector("[name=grup]").focus(); },
-  "ad-kapat": () => { delete form.grup; draw(); },
-  ad: () => run(() => (async () => { const r = await send("ad", { ad: form.grup }); delete form.grup; return r; })(), "Kaydedildi."),
+  "ad-kapat": () => { delete form.grup; delete form.kalkis; draw(); },
+  ad: () => run(() => (async () => { const r = await send("ad", { ad: form.grup, from: form.kalkis }); delete form.grup; delete form.kalkis; return r; })(), "Kaydedildi."),
   bildirim: () => run(turnOn, "Bildirim açıldı."),
   "bildirim-kapat": () => run(async () => { const r = await send("bildirim"); thisDevice = false; return r; }, "Bildirim kapatıldı."),
-  "alarm-degis": () => { form.alarm = `${g.alarm.origin}-${g.alarm.dest}`; form.limit = String(g.alarm.limit); pickWindow(g.alarm); draw(); $("alarmForm")?.scrollIntoView({ behavior: "smooth" }); },
+  "alarm-degis": () => { form.alarm = g.alarm.dest; form.limit = String(g.alarm.limit); pickWindow(g.alarm); draw(); $("alarmForm")?.scrollIntoView({ behavior: "smooth" }); },
   "alarm-sil": () => confirm("Grubun alarmı kaldırılsın mı?") && run(() => send("alarm-sil"), "Alarm kaldırıldı."),
   "tasi-kod": () => run(() => send("tasi-kod")),
   "kod-yenile": () => confirm("Eski davet bağlantısı çalışmayacak. Yenilensin mi?") && run(() => send("kod-yenile"), "Bağlantı yenilendi."),
@@ -451,7 +427,7 @@ const ACTIONS = {
   ayril: () => confirm(g.yonetici ? `Gruptan çıkarsan lider, en eski üye ${g.uyeler.find(u => u.no !== g.ben).ad} olur. Çıkmak istiyor musun?` : "Gruptan çıkmak istiyor musun?") && run(() => send("ayril")),
   sil: () => confirm("Grup, favoriler ve alarm herkes için silinecek. Emin misin?") && run(() => send("sil")),
   alarm: () => {
-    const w = windowNow(), r = g.guzergahlar.find(x => key(x) === form.alarm), limit = Number(document.querySelector("[name=limit]").value.replace(/\D/g, "")), now = r && routeBest(r, w);
+    const w = windowNow(), r = g.guzergahlar.find(x => x.t === form.alarm), limit = Number(document.querySelector("[name=limit]").value.replace(/\D/g, "")), now = r && routeBest(r, w);
     if (!windowOk(w)) return toast("Tarihleri düzelt.", true);
     if (!limit) return toast("Bir limit fiyat gir.", true);
     if (now && limit >= now.price) return toast(`Şu an zaten ${tl(now.price)}. Daha düşük bir limit yaz.`, true);
@@ -462,11 +438,10 @@ const ACTIONS = {
     }, "Alarm kuruldu. Bildirimi açan herkese haber gidecek.");
   },
 };
-for (const islem of ["sec", "birak", "cikar"]) ACTIONS[islem] = d => {
-  const [f, t] = d.route.split("-");
-  if (islem === "cikar" && !confirm(`${routeName({ f, t })} herkesin listesinden silinsin mi?${g.alarm && `${g.alarm.origin}-${g.alarm.dest}` === d.route ? " Grubun alarmı da kalkar." : ""}`)) return;
-  if (islem === "cikar" && form.alarm === d.route) { delete form.alarm; delete form.limit; }
-  run(() => send(islem, { f, t }));
+for (const islem of ["sec", "birak", "cikar"]) ACTIONS[islem] = ({ t }) => {
+  if (islem === "cikar" && !confirm(`${cityName(t)} herkesin listesinden silinsin mi?${g.alarm && g.alarm.dest === t ? " Grubun alarmı da kalkar." : ""}`)) return;
+  if (islem === "cikar" && form.alarm === t) { delete form.alarm; delete form.limit; }
+  run(() => send(islem, { t }));
 };
 function pickWindow(a) { when = a.wk ? { ...when, kind: "hs" } : a.to ? { kind: "oz", from: a.from, to: a.to, stay: a.stay } : { ...when, kind: "fe", stay: a.stay }; }
 
@@ -476,6 +451,11 @@ $("app").addEventListener("click", e => {
   const d = b.dataset;
   if (d.do) return ACTIONS[d.do](d);
   if (d.copy) return void navigator.clipboard.writeText(d.copy).then(() => toast("Kopyalandı."), () => toast("Kopyalanamadı. Yazıya basılı tutup kopyala.", true));
+  if (d.yon) {
+    const list = g.guzergahlar.map(r => r.t), i = list.indexOf(d.t), j = i + Number(d.yon);
+    [list[i], list[j]] = [list[j], list[i]];
+    return run(() => send("diz", { liste: list }));
+  }
   if (d.tab) { tab = d.tab; draw(); return scrollTo(0, 0); }
   if (d.when) {
     when.kind = d.when;
@@ -490,7 +470,6 @@ $("app").addEventListener("input", e => { if (e.target.name && !/^(wfrom|wto|sta
 });
 $("app").addEventListener("change", e => {
   const { name, value } = e.target;
-  if (name === "havalimanim") return run(() => send("profil", { uye: { ad: g.uyeler.find(u => u.no === g.ben).ad, from: value } }), "Havalimanın değişti.").then(() => { delete form.f; saveMember(g.uyeler.find(u => u.no === g.ben).ad, value); }).then(() => g && draw());
   if (name === "wfrom") when.from = value; else if (name === "wto") when.to = value; else if (name === "stay") when.stay = Number(value); else return;
   delete form.limit;
   show();
