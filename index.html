@@ -3,6 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    // Telefondaki uygulama (ilk sürüm) sitenin her sayfası yerine bu sayfayı açar. Grup sayfası istenmişse gerçeği alınıp
+    // yazılır; sondaki plaintext bu sayfanın kalanını çalıştırmadan yutar. Tarayıcıda bu adrese bu sayfa hiç gelmez.
+    if (window.RotaUygulama && /\/grup\.html$/.test(location.pathname)) {
+      try {
+        const page = new XMLHttpRequest();
+        page.open("GET", "grup.html", false);
+        page.send();
+        if (page.status === 200) document.write(page.responseText + "<plaintext hidden>");
+      } catch {}
+    }
+  </script>
   <title>Rota Avcısı TR — Canlı Uçuş & Fiyat Takip</title>
   <meta name="theme-color" content="#2563eb" />
   <link rel="manifest" href="manifest.webmanifest" />
