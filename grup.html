@@ -245,7 +245,7 @@ function drawInvite() {
   const w = windowNow(), full = invite.kisi >= invite.sinir.uye, list = [...invite.guzergahlar].sort((x, y) => y.puan - x.puan);
   $("app").innerHTML = `<header>${HOME}<h1>${esc(invite.ad)}</h1><p class="soft">${esc(invite.yonetici)} seni bu gruba çağırıyor. Grupta ${invite.kisi} kişi var.</p></header>
   ${full ? `<section class="card"><p>Grup dolu, şimdilik yalnızca bakabilirsin.</p></section>`
-    : invite.katil ? `<section class="card" id="joinForm"><h2>${invite.sec ? "Seçmek için gruba katıl" : "Gruba katıl"}</h2>${who()}<button class="go" data-do="katil">Katıl</button>${PRIVACY}</section>`
+    : invite.katil ? `<section class="card" id="joinForm"><h2>${invite.sec ? "Seçmek için gruba katıl" : "Gruba katıl"}</h2><label>Adın<input name="ad" maxlength="20" autocomplete="nickname" value="${esc(form.ad || "")}"></label><button class="go" data-do="katil">Katıl</button>${PRIVACY}</section>`
     : `<button class="go" data-do="katil-ac">Gruba katıl</button>`}
   <div class="card big"><section><h2>Favori güzergahlar: ${list.length} / ${invite.sinir.guzergah}</h2>${whenHtml()}
   ${list.map(r => `<div class="item"><button class="rank" data-do="katil-ac" data-sec="${key(r)}"${full ? " disabled" : ""}><em></em><span><strong>${esc(routeName(r))}</strong><span class="soft">${priceText(r, w)}</span></span><span class="soft">${r.puan} puan</span></button></div>`).join("") || `<p class="soft">Henüz güzergah yok.</p>`}
@@ -364,7 +364,7 @@ async function turnOn() {
 // ---- Dokunuşlar ----
 const ACTIONS = {
   kur: () => run(async () => enter(await api("grup", { islem: "kur", yonetim: localStorage.getItem("ra_yonetim"), ad: form.grup, uye: { ad: form.ad, from: form.from } })), "Grup kuruldu. Şimdi arkadaşlarını davet et."),
-  katil: () => run(async () => enter(await api("grup", { islem: "katil", id: invite.id, kod: invite.kod, uye: { ad: form.ad, from: form.from } })), "Gruba katıldın.").then(() => { // katılmadan önce dokunduğu güzergah seçilir
+  katil: () => run(async () => enter(await api("grup", { islem: "katil", id: invite.id, kod: invite.kod, uye: { ad: form.ad } })), "Gruba katıldın.").then(() => { // katılmadan önce dokunduğu güzergah seçilir
     const sec = g && invite && invite.sec;
     if (g) invite = null;
     if (sec) run(() => send("sira", { liste: [sec] }));
