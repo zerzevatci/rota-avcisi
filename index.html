@@ -497,6 +497,8 @@
     .badge-fastest { background: var(--primary-soft); color: var(--primary); }
     .badge-direct { background: var(--orange-soft); color: var(--orange); }
 
+    .price-val small, .top5-price small { font-size: 0.8rem; font-weight: 600; }
+    .own-price { margin-top: 6px; font-size: 0.74rem; line-height: 1.35; color: var(--muted); }
     .badge-late { background: var(--danger-soft); color: #b91c1c; }
 
     /* Fiyat yorumu: ucuz / olağan / pahalı */
@@ -1033,6 +1035,8 @@
       "En Ucuz": "Cheapest",
       "En Hızlı": "Fastest",
       "Sık rötar yapıyor": "Often delayed",
+      "{0}'den başlayan": "from {0}",
+      "Havayolunun kendi fiyatında anlık değişimler olabilir": "The airline's own price may change at any moment",
       "Olağan": "Typical", "Bugün": "Today",
       "Beğendiysen şimdi al": "If you like it, buy now",
       "Fiyat normal, günün belliyse al": "Normal price, buy if your date is set",
@@ -2771,6 +2775,9 @@
     }
 
     // ---- Uçuş listesi ----
+    // Listedeki fiyat başka bir satıcının olabilir, düğme ise havayoluna gider; bu iki yazı farkı baştan söyler
+    const OWN_PRICE = "Havayolunun kendi fiyatında anlık değişimler olabilir";
+    const fromPrice = f => f.price > 0 ? t("{0}'den başlayan", money(f.price, f.currency)).replace(/^(\S+ \S+?)('den başlayan)$/, "$1<small>$2</small>") : "—";
     function renderResults() {
       const directOnly = $("directOnly").checked, sortBy = $("sortBy").value;
       const num = (v, alt) => v > 0 ? v : alt;
@@ -2809,9 +2816,10 @@
               <div class="top5-rank">#${i + 1}</div>
               <div class="top5-airline">${esc(f.airline || t("Havayolu"))}</div>
               <div class="top5-date">${niceDate(f.departureDate)} • ${formatTime(f.departAt)}</div>
-              <div class="top5-price">${money(f.price, f.currency)}</div>
+              <div class="top5-price">${fromPrice(f)}</div>
               ${link(f, "top5-link")}
             </div>`).join("")}</div>
+          <div class="own-price">${t(OWN_PRICE)}</div>
         </div>`;
 
       const minPrice = Math.min(...filtered.map(f => num(f.price, Infinity)));
@@ -2840,8 +2848,9 @@
               <div><div class="time">${formatTime(f.arriveAt)}</div><div class="code">${esc(f.arriveAirport || f.destination)}</div></div>
             </div>
             <div class="price-box">
-              <div class="price-val">${money(f.price, f.currency)}</div>
+              <div class="price-val">${fromPrice(f)}</div>
               ${link(f, "btn-book")}
+              ${AIRLINE_SITES[f.airline] ? `<div class="own-price">${t(OWN_PRICE)}</div>` : ""}
             </div>
           </div>`;
       }).join("");
