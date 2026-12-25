@@ -521,33 +521,83 @@
     .field input:disabled { opacity: 0.5; cursor: not-allowed; }
     .cal-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 18px; box-shadow: var(--shadow); }
     .cal-info { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; }
-    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.76rem; color: var(--muted); font-weight: 600; margin-bottom: 14px; }
+    .legend { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; font-size: 0.76rem; color: var(--muted); font-weight: 600; margin-bottom: 14px; }
     .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 5px; vertical-align: -1px; }
-    .months { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+    .legend i.dot { border-radius: 50%; background: #f97316; }
+    .legend i.full, .legend i.low { width: 32px; height: 5px; border-radius: 3px; vertical-align: 2px; background: #1e3a8a; }
+    .legend i.low { background: linear-gradient(90deg, #1e3a8a 15%, #e2e8f0 15%); }
+    .view-bar { display: flex; gap: 4px; background: #f1f5f9; border-radius: 11px; padding: 4px; margin-bottom: 12px; }
+    .view-bar .trip-btn { flex: 1; min-height: 40px; }
+    .months { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 20px; }
     .month h3 { font-size: 0.95rem; margin-bottom: 8px; }
     .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
     .dow { text-align: center; font-size: 0.7rem; font-weight: 700; color: var(--muted); }
     .day {
-      border: 1.5px solid transparent; border-radius: 8px; min-height: 48px; padding: 4px 1px;
-      font-family: inherit; color: var(--text); background: #f8fafc; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; border: 1.5px solid var(--border); border-radius: 9px; min-width: 0; min-height: 64px; padding: 4px 0;
+      font-family: inherit; color: var(--text); background: var(--surface); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
     }
-    .day b { font-size: 0.72rem; font-weight: 600; color: #475569; }
-    .day span { font-size: 0.74rem; font-weight: 800; }
-    .day .day-top { display: flex; align-items: center; gap: 3px; }
-    .day small { font-size: 0.62rem; font-weight: 600; color: #475569; line-height: 1.2; }
-    .day i { font-style: normal; font-size: 0.5rem; font-weight: 800; line-height: 1; padding: 2px; border-radius: 3px; color: #fff; background: #475569; }
+    .day b { font-size: 0.72rem; font-weight: 700; color: #475569; }
+    .day .day-price { font-size: 0.8rem; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+    .day .day-top { display: flex; align-items: center; justify-content: center; gap: 3px; }
+    .day small { font-size: 0.64rem; font-weight: 600; color: #475569; line-height: 1.2; }
+    .day i { font-style: normal; font-size: 0.54rem; font-weight: 800; line-height: 1; padding: 2px; border-radius: 3px; color: #fff; background: #475569; }
     .day i.PC { background: #fdc82f; color: #1f2937; }
     .day i.TK { background: #c8102e; }
     .day i.VF { background: #1d4ed8; }
     .day i.XQ { background: #c2410c; }
     .day.none { cursor: default; }
-    .day.none b { color: #94a3b8; }
-    .c-low { background: #a7f3d0; }
-    .c-mid { background: #fef3c7; }
-    .c-high { background: #fecaca; }
-    .day.best { border-color: var(--accent); }
-    .day.sel { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+    .day.none b, .day.none .day-price { color: #94a3b8; }
+
+    /* Grafik görünümü: her hafta ayrı kutu, fiyat çizgide, gün ve havayolu altta küçük karede */
+    .week { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 12px; background: #f8fafc; margin-bottom: 10px; overflow: hidden; }
+    .week svg { position: absolute; left: 0; top: 0; width: 100%; height: 76px; pointer-events: none; }
+    .week .day { border: none; border-radius: 0; background: none; padding: 80px 2px 5px; min-height: 0; }
+    .week .day-price { position: absolute; left: 50%; top: calc(var(--y) * 1px - 27px); transform: translateX(-50%); line-height: 18px; padding: 0 4px; border-radius: 9px; text-shadow: 0 0 3px #f8fafc, 0 0 3px #f8fafc, 0 0 3px #f8fafc; }
+    .week .day:not(.none)::before { content: ""; position: absolute; left: 50%; top: calc(var(--y) * 1px); width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: #fff; border: 2px solid #0e7490; }
+    .week .day-box { width: 100%; min-height: 36px; border: 1px solid #cbd5e1; border-radius: 7px; background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .week .day.none .day-box { background: none; border-style: dashed; }
+    .week .best .day-price { background: #f97316; color: #1c0a00; text-shadow: none; }
+    .week .day.best::before { background: #f97316; border-color: #f97316; }
+    .week .sel .day-box { background: var(--primary); border-color: var(--primary); }
+    .week .sel b, .week .sel small { color: #fff; }
+    .week .sel i { box-shadow: 0 0 0 1px #fff; }
+
+    /* Çubuk görünümü: çubuk doldukça gün ucuzlar */
+    .v-cubuk .month-grid { row-gap: 14px; }
+    .v-cubuk .day { padding-bottom: 12px; }
+    .day-fill { position: absolute; left: 6px; right: 6px; bottom: 5px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #1e3a8a var(--fill), #e2e8f0 var(--fill)); }
+    .v-cubuk .best { border-color: #1e3a8a; }
+    .day-rank { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: #1e3a8a; color: #fff; font-size: 0.56rem; font-weight: 800; line-height: 13px; padding: 0 5px; border-radius: 7px; white-space: nowrap; }
+    .v-cubuk .sel { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 2px var(--primary); }
+
+    /* Bilet görünümü: en ucuz 3 gün üstte bilet, günler küçük koçan */
+    .tickets { display: grid; gap: 8px; margin-bottom: 14px; }
+    .ticket {
+      display: flex; width: 100%; border: none; border-radius: 12px; background: #1e3a8a; color: #fff; font-family: inherit; text-align: left; cursor: pointer;
+      -webkit-mask: radial-gradient(circle 7px at calc(100% - 112px) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 7px at calc(100% - 112px) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+      mask: radial-gradient(circle 7px at calc(100% - 112px) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 7px at calc(100% - 112px) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+    }
+    .ticket > span { flex: 1; padding: 10px 14px; }
+    .ticket b { display: block; font-size: 0.92rem; }
+    .ticket small { font-size: 0.76rem; color: #dbe4fb; }
+    .ticket strong { width: 112px; border-left: 2px dashed #8ea2da; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .v-bilet .day {
+      border: none; border-radius: 7px; background: #f1f5fb; padding: 0;
+      -webkit-mask: radial-gradient(circle 4px at 0 22px, #0000 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 4px at 100% 22px, #0000 96%, #000) right / 51% 100% no-repeat;
+      mask: radial-gradient(circle 4px at 0 22px, #0000 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 4px at 100% 22px, #0000 96%, #000) right / 51% 100% no-repeat;
+    }
+    .v-bilet .day-top { align-self: stretch; height: 22px; margin: 0 5px 4px; border-bottom: 1.5px dashed #b6c3d6; }
+    .v-bilet .cheap, .legend i.cheap { background: #d5e0fa; }
+    .v-bilet .best, .legend i.best { background: #1e3a8a; color: #fff; }
+    .v-bilet .best b { color: #fff; }
+    .v-bilet .best small { color: #dbe4fb; }
+    .legend i.other { background: #f1f5fb; border: 1px solid #cbd5e1; }
+    .v-bilet .sel { box-shadow: inset 0 0 0 3px #f97316; }
+    @media (max-width: 350px) {
+      .day .day-price { font-size: 0.68rem; padding: 0 2px; }
+      .day .day-top { gap: 1px; }
+    }
     button.top5-card { font-family: inherit; text-align: left; color: var(--text); cursor: pointer; }
     button.top5-card:hover { border-color: var(--primary); }
 
@@ -988,8 +1038,12 @@
       "Uçuşları görmek için takvimden önce gidiş, sonra dönüş gününü seç.": "To see flights, pick your departure day and then your return day in the calendar.",
       "Uçuşları gör": "See flights",
       "Ucuz": "Low",
-      "Orta": "Medium",
       "Pahalı": "High",
+      "Grafik": "Graph", "Çubuk": "Bars", "Bilet": "Tickets", "Takvim görünümü": "Calendar view",
+      "En ucuz 3 gün": "Cheapest 3 days", "Diğer günler": "Other days", "{0}. ucuz": "No. {0}",
+      "Çizgi alçaldıkça fiyat düşer.": "The lower the line, the lower the price.",
+      "Çubuk doldukça gün ucuzlar.": "The fuller the bar, the cheaper the day.",
+      "Uçuş saati için dokun": "Tap for flight times",
       "– Fiyat yok": "– No price",
       "{0} uçuş bulundu": "{0} flights found",
       "Seçili filtrelere uygun uçuş yok.": "No flights match your filters.",
@@ -2297,7 +2351,7 @@
     // uçuşlar ancak ikisi de seçilince aranır, dönüşünkiler kendi sekmesine dokununca.
     function pickDay(date) {
       if (!roundTrip) {
-        document.querySelectorAll(".day").forEach(b => b.classList.toggle("sel", b.dataset.date === date));
+        selectDay(date);
         loadDay(calendar.origin, calendar.dest, date);
         return $("output").scrollIntoView({ behavior: "smooth", block: "center" });
       }
@@ -2334,14 +2388,43 @@
       if (b.dataset.date) pickDay(b.dataset.date);
       else if (b.dataset.out) pickPair(b.dataset.out, b.dataset.back);
       else if (b.dataset.step) showStep(b.dataset.step);
+      else if (b.dataset.view) setView(b.dataset.view);
     });
 
     // Takvim yalnızca fiyat verir; saat ve havayolu simgesi, uçuş listesi daha önce açılmış ve fiyatı aynı kalmış günlerde çıkar
-    function dayInner(d) {
+    function dayMark(d) {
       const { from, to } = shownLeg();
-      const mark = d.time ? d : seenFlight(from, to, d);
-      return `<span class="day-top"><b>${Number(d.date.slice(8))}</b>${mark ? `<i class="${esc(mark.code)}">${esc(mark.code)}</i>` : ""}</span><span>${Math.round(d.price).toLocaleString(LOCALE)}</span>${mark ? `<small>${esc(mark.time)}</small>` : ""}`;
+      return d.time ? d : seenFlight(from, to, d);
     }
+    function dayInner(d) {
+      const mark = dayMark(d);
+      const top = `<span class="day-top"><b>${Number(d.date.slice(8))}</b>${mark ? `<i class="${esc(mark.code)}">${esc(mark.code)}</i>` : ""}</span>`;
+      const time = mark ? `<small>${esc(mark.time)}</small>` : "", price = `<span class="day-price">${Math.round(d.price).toLocaleString(LOCALE)}</span>`;
+      return calView === "grafik" ? `${price}<span class="day-box">${top}${time}</span>` : top + price + time;
+    }
+    function ticketInfo(d) {
+      const mark = dayMark(d);
+      return mark ? `${esc(AIRLINE_CODES[mark.code] || mark.code)}, ${esc(mark.time)}` : t("Uçuş saati için dokun");
+    }
+    const AIRLINE_CODES = { PC: "Pegasus", TK: "Turkish Airlines", VF: "AJet", XQ: "SunExpress" };
+
+    // Takvimin üç görünümü; seçim bu tarayıcıda hatırlanır
+    const VIEWS = { grafik: "Grafik", cubuk: "Çubuk", bilet: "Bilet" };
+    let calView = "grafik";
+    try { const saved = localStorage.getItem("ra_takvim"); if (Object.keys(VIEWS).includes(saved)) calView = saved; } catch {}
+    function setView(view) {
+      if (view === calView) return;
+      const bar = () => document.querySelector(".view-bar"), top = bar().getBoundingClientRect().top;
+      const chosen = document.querySelector(".months .sel");
+      calView = view;
+      try { localStorage.setItem("ra_takvim", view); } catch {}
+      renderCalendar();
+      if (chosen) selectDay(chosen.dataset.date);
+      bar().querySelector(".active").focus({ preventScroll: true });
+      scrollBy(0, bar().getBoundingClientRect().top - top); // üstteki kartlar değişse de düğmeler parmağın altında kalır
+    }
+    const selectDay = date => document.querySelectorAll(".months .day").forEach(b => b.classList.toggle("sel", b.dataset.date === date));
+
     // Takvimde o an görünen yön ve tek yön fiyatları
     function shownLeg() {
       const { origin, dest, json } = calendar;
@@ -2360,7 +2443,9 @@
     function markDay(origin, date) {
       if (!calendar || shownLeg().from !== origin) return;
       const cell = document.querySelector(`.months [data-date="${date}"]`), d = shownLeg().data.find(x => x.date === date);
-      if (cell && d) cell.innerHTML = dayInner(d);
+      if (cell && d) cell.innerHTML = dayInner(d) + [...cell.querySelectorAll(".day-rank, .day-fill")].map(x => x.outerHTML).join("");
+      const ticket = document.querySelector(`.ticket[data-date="${date}"] small`);
+      if (ticket && d) ticket.innerHTML = ticketInfo(d);
     }
 
     function renderCalendar() {
@@ -2381,7 +2466,7 @@
       const sub = roundTrip
         ? `<b>${esc(airportText(leg.from))} → ${esc(airportText(leg.to))}</b><br>${t(isBack ? "Fiyatlar yalnızca dönüş uçuşu içindir." : "Fiyatlar yalnızca gidiş uçuşu içindir.")} ${found}`
         : `<b>${esc(longText(trip))}</b><br>${found}`;
-      $("calendarBox").innerHTML = (roundTrip ? pairsHtml(tripRows(json, trip, start, span), trip, start) : trendHtml(trend) + (data.length <= 6 ? "" : `
+      $("calendarBox").innerHTML = (roundTrip ? pairsHtml(tripRows(json, trip, start, span), trip, start) : trendHtml(trend) + (data.length <= 6 || calView === "bilet" ? "" : `
         <div class="top5-section">
           <div class="section-title">${t("En ucuz 6 gün")}</div>
           <div class="top5-grid">${cheapest.map((d, i) => `
@@ -2398,35 +2483,63 @@
           <div class="section-title" style="margin-bottom:2px;">${title ? t(title) : t("{0} günlük fiyat tablosu", span)}</div>
           <div class="cal-info">${sub}</div>
           ${data.some(d => isSoon(d.date)) ? `<div class="soon-note">⚡ ${t("Önümüzdeki 7 gün için fiyatlar hızlı değişebilmektedir.")}</div>` : ""}
-          <div class="legend"><span><i class="c-low"></i>${t("Ucuz")}</span><span><i class="c-mid"></i>${t("Orta")}</span><span><i class="c-high"></i>${t("Pahalı")}</span><span>${t("– Fiyat yok")}</span></div>
-          <div class="months">${monthsHtml(data, new Set(cheapest.map(d => d.date)), first, span, roundTrip ? picked[picked.step] : "")}</div>
+          <div class="view-bar" role="group" aria-label="${t("Takvim görünümü")}">${Object.entries(VIEWS).map(([id, name]) => `<button type="button" class="trip-btn ${id === calView ? "active" : ""}" aria-pressed="${id === calView}" data-view="${id}">${t(name)}</button>`).join("")}</div>
+          ${calView === "bilet" ? `<div class="tickets">${cheapest.slice(0, 3).map((d, i) => `<button class="ticket" data-date="${d.date}"><span><b>${niceDate(d.date)}</b><small>${ticketInfo(d)}</small></span><strong>${money(d.price, d.currency)}</strong></button>${i === 0 && !roundTrip ? sinceAlertHtml(d.price, trip, start) : ""}`).join("")}</div>` : ""}
+          <div class="legend">${legendHtml()}<span>${t("– Fiyat yok")}</span></div>
+          <div class="months v-${calView}">${monthsHtml(data, cheapest.slice(0, 3).map(d => d.date), first, span, roundTrip ? picked[picked.step] : "")}</div>
         </div>`;
       $("calendarBox").style.display = "block";
       return true;
     }
+    function legendHtml() {
+      const item = (cls, text) => `<span><i class="${cls}"></i>${t(text)}</span>`;
+      if (calView === "grafik") return item("dot", "En ucuz 3 gün") + `<span>${t("Çizgi alçaldıkça fiyat düşer.")}</span>`;
+      if (calView === "cubuk") return item("full", "Ucuz") + item("low", "Pahalı") + `<span>${t("Çubuk doldukça gün ucuzlar.")}</span>`;
+      return item("best", "En ucuz 3 gün") + item("cheap", "Ucuz") + item("other", "Diğer günler");
+    }
     function monthsHtml(data, bestDates, first, span, selected) {
       const byDate = new Map(data.map(d => [d.date, d]));
       const sorted = data.map(d => d.price).sort((a, b) => a - b);
-      const low = sorted[Math.floor((sorted.length - 1) / 3)], high = sorted[Math.floor((sorted.length - 1) * 2 / 3)];
-      const color = p => p <= low ? "c-low" : p <= high ? "c-mid" : "c-high";
+      const min = sorted[0], max = sorted[sorted.length - 1], low = sorted[Math.floor((sorted.length - 1) / 3)];
+      const cheapness = p => max > min ? (max - p) / (max - min) : 1; // 1: en ucuz gün, 0: en pahalı
+      const lineY = p => Math.round(30 + cheapness(p) * 36);
       const months = new Map();
       for (let i = 0; i < span; i++) {
         const iso = addDays(first, i), m = iso.slice(0, 7);
         if (!months.has(m)) months.set(m, []);
         months.get(m).push(iso);
       }
+      const dayHtml = iso => {
+        const d = byDate.get(iso), rank = bestDates.indexOf(iso) + 1;
+        if (!d) {
+          const n = `<b>${Number(iso.slice(8))}</b>`, dash = `<span class="day-price">–</span>`;
+          return calView === "grafik" ? `<div class="day none" style="--y:66">${dash}<span class="day-box">${n}</span></div>` : `<div class="day none"><span class="day-top">${n}</span>${dash}</div>`;
+        }
+        const extra = calView !== "cubuk" ? "" : (rank ? `<span class="day-rank">${t("{0}. ucuz", rank)}</span>` : "") + `<span class="day-fill"></span>`;
+        return `<button class="day ${rank ? "best" : d.price <= low ? "cheap" : ""} ${iso === selected ? "sel" : ""}" style="--y:${lineY(d.price)};--fill:${Math.max(6, Math.round(cheapness(d.price) * 100))}%" data-date="${iso}" aria-label="${niceDate(iso)}, ${money(d.price, d.currency)}">${dayInner(d)}${extra}</button>`;
+      };
       return [...months].map(([m, list]) => {
         const [y, mo] = m.split("-").map(Number);
-        const blanks = (parseIso(list[0]).getDay() + 6) % 7;
-        return `<div class="month"><h3>${MONTHS[mo - 1]} ${y}</h3><div class="month-grid">
-          ${DAYS.map(d => `<div class="dow">${d}</div>`).join("")}${"<div></div>".repeat(blanks)}
-          ${list.map(iso => {
-            const d = byDate.get(iso), n = Number(iso.slice(8));
-            return d
-              ? `<button class="day ${color(d.price)} ${bestDates.has(iso) ? "best" : ""} ${iso === selected ? "sel" : ""}" data-date="${iso}" aria-label="${niceDate(iso)}, ${money(d.price, d.currency)}">${dayInner(d)}</button>`
-              : `<div class="day none"><b>${n}</b><span>–</span></div>`;
-          }).join("")}</div></div>`;
+        const cells = [...Array((parseIso(list[0]).getDay() + 6) % 7).fill(""), ...list];
+        const names = DAYS.map(d => `<div class="dow">${d}</div>`).join(""), draw = part => part.map(iso => iso ? dayHtml(iso) : "<div></div>").join("");
+        const weeks = [];
+        for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+        return `<div class="month"><h3>${MONTHS[mo - 1]} ${y}</h3><div class="month-grid">${names}${calView === "grafik" ? "" : draw(cells)}</div>${calView !== "grafik" ? "" :
+          weeks.map(week => `<div class="week">${weekLine(week.map(iso => byDate.has(iso) ? lineY(byDate.get(iso).price) : null))}${draw(week)}</div>`).join("")}</div>`;
       }).join("");
+    }
+    // Bir haftanın fiyat çizgisi; fiyatı olmayan günde çizgi kesilir
+    function weekLine(ys) {
+      let line = "", area = "", from = 0;
+      ys.forEach((y, i) => {
+        if (y === null) return;
+        const x = i * 100 + 50, joined = i && ys[i - 1] !== null;
+        if (!joined) from = x;
+        const step = joined ? `C${x - 50},${ys[i - 1]} ${x - 50},${y} ${x},${y}` : `M${x},${y}`;
+        line += step;
+        area += step + (ys[i + 1] == null ? `L${x},76L${from},76Z` : "");
+      });
+      return `<svg viewBox="0 0 700 76" preserveAspectRatio="none" aria-hidden="true"><path d="${area}" fill="#d9eff2"/><path d="${line}" fill="none" stroke="#0e7490" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
     }
     // Seçilen gidiş ve dönüş günü, fiyatları ve toplam
     function stepsHtml(json) {
