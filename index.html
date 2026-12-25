@@ -660,6 +660,7 @@
       <div class="head-right">
         <span id="apiBadge" class="badge-live idle">● Hazır</span>
         <button id="langBtn" class="btn-lang" onclick="switchLang()">English</button>
+        <a id="groupLink" class="btn-lang" href="grup.html" style="display:none;text-decoration:none;">👥 Grubum</a>
         <a id="adminLink" class="btn-lang" target="_blank" rel="noreferrer" style="display:none;text-decoration:none;">⚙️ Yönetim</a>
       </div>
     </header>
@@ -923,7 +924,7 @@
     // ---- Dil: Türkçe metin anahtardır, İngilizcesi burada durur ----
     const EN = {
       "Rota Avcısı TR — Canlı Uçuş & Fiyat Takip": "Rota Avcısı TR — Flight Prices & Alerts",
-      "⚙️ Yönetim": "⚙️ Admin",
+      "⚙️ Yönetim": "⚙️ Admin", "👥 Grubum": "👥 My group",
       "● Hazır": "● Ready",
       "Bağlandı": "Connected",
       "Bağlantı sorunu": "Connection problem",
@@ -1833,6 +1834,8 @@
         if (fromPage && fromPage[1] === "kapat") localStorage.removeItem("ra_yonetim");
         else if (fromPage) localStorage.setItem("ra_yonetim", fromPage[1]);
         const key = localStorage.getItem("ra_yonetim");
+        // Gezi grubu deneme aşamasında: yalnızca yönetici cihazında ve bir gruba katılmış cihazlarda görünür
+        if (key || localStorage.getItem("ra_grup")) $("groupLink").style.display = "";
         if (!key) return;
         $("adminLink").href = `${WORKER_URL}/?mode=yonetim&anahtar=${encodeURIComponent(key)}`;
         $("adminLink").style.display = "";
