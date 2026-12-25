@@ -1680,7 +1680,7 @@
         const reg = await navigator.serviceWorker.ready;
         const subscription = await subscribePush(reg, key);
         const alarm = { ...draft.trip, every: draft.every, ...w, limit }, seen = best && (best.at || draft.json.fetchedAt);
-        await alarmApi("alarm", { ...alarm, subscription, lang: LANG });
+        await alarmApi("alarm", { ...alarm, subscription, lang: LANG, uye: memberId() });
         const old = getAlarm(), kept = sameTrip(old, draft.trip) && ["days", "from", "to", "wk"].every(k => old[k] === w[k]) && old.firstPrice;
         const first = kept ? { firstPrice: old.firstPrice, firstCheck: old.firstCheck } : best ? { firstPrice: best.price, firstCheck: seen } : {};
         setAlarm({ ...alarm, ...first, ...(best ? { lastPrice: best.price, lastDate: best.date, lastCheck: seen, ...(best.dest ? { lastDest: best.dest } : {}) } : {}) });
@@ -1722,7 +1722,7 @@
       try {
         const sub = await currentSubscription();
         const on = sub && Notification.permission === "granted";
-        const { alarm } = on ? await alarmApi("alarm-durum", { endpoint: sub.endpoint, lang: LANG }) : { alarm: null };
+        const { alarm } = on ? await alarmApi("alarm-durum", { endpoint: sub.endpoint, lang: LANG, uye: memberId() }) : { alarm: null };
         if (alarm) return setAlarm(alarm);
         setAlarm(null);
         showToast(t("{0} fiyat alarmı kapanmış. Favorideki 🔔 ile yeniden kurabilirsin.", routeText(local)));
@@ -1759,6 +1759,18 @@
     function isOwn() {
       try { return !!localStorage.getItem("ra_yonetim"); } catch { return false; }
     }
+    // Masraf ve reklam geliri hesabı için cihazın rastgele takma numarası; ad, adres gibi bilgi içermez
+    function memberId() {
+      if (isOwn()) return "";
+      try {
+        let id = localStorage.getItem("ra_uye") || "";
+        if (!/^[a-f0-9]{12}$/.test(id)) {
+          id = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, "0")).join("");
+          localStorage.setItem("ra_uye", id);
+        }
+        return id;
+      } catch { return ""; }
+    }
     async function callApi(params) {
       const qs = new URLSearchParams(params).toString();
       const key = "ra5_" + qs;
@@ -1768,7 +1780,7 @@
       } catch {}
       let json;
       try {
-        const res = await fetch(`${WORKER_URL}/?${qs}${isOwn() ? "&ben=1" : ""}`); // maliyet hesabında ayrı sayılır
+        const res = await fetch(`${WORKER_URL}/?${qs}${isOwn() ? "&ben=1" : `&uye=${memberId()}`}`); // maliyet hesabı için
         json = await res.json().catch(() => ({}));
         if (/days 30, 60 veya 90/.test(json.error || "")) throw new Error(OLD_WORKER);
         if (!res.ok) throw new Error(json.error ? t(json.error) : t("Sunucu hatası ({0})", res.status));
