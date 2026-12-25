@@ -245,7 +245,7 @@ function groupTab() {
   const mine = g.uyeler.find(u => u.no === g.ben), on = mine.bildirim && thisDevice;
   return `${g.yonetici ? `<section class="card"><h2>Arkadaşını davet et</h2><div class="bubble">${esc(text)}</div>
     <a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">WhatsApp'tan davet et</a>
-    <div class="two"><a class="plain" href="mailto:?subject=${encodeURIComponent(g.ad + " gezi grubu")}&body=${encodeURIComponent(text)}">Maille gönder</a><button class="plain" data-copy="${esc(text)}">Kopyala</button></div>
+    <div class="${window.RotaUygulama ? "" : "two"}">${window.RotaUygulama ? "" : `<a class="plain" href="mailto:?subject=${encodeURIComponent(g.ad + " gezi grubu")}&body=${encodeURIComponent(text)}">Maille gönder</a>`}<button class="plain" data-copy="${esc(text)}">Kopyala</button></div>
     <p class="soft">Bağlantı kime ulaşırsa gruba katılabilir. Yanlış kişiye gittiyse yenile, eskisi çalışmaz.</p><button class="plain" data-do="kod-yenile">Bağlantıyı yenile</button></section>` : ""}
   <section class="card"><h2>Üyeler: ${g.uyeler.length} / ${g.sinir.uye}</h2>${g.uyeler.map(u => `<div class="line"><span><strong>${esc(u.ad)}${u.no === g.ben ? " (sen)" : ""}</strong><span class="soft">${esc(AIRPORTS[u.from])}${u.no === g.lider ? ", yönetici" : ""}${u.bildirim ? ", bildirimi açık" : ""}</span></span>
     ${g.yonetici && u.no !== g.ben ? `<span class="chips"><button data-do="devret" data-no="${u.no}" data-ad="${esc(u.ad)}">Yönetici yap</button><button class="danger" data-do="uye-cikar" data-no="${u.no}" data-ad="${esc(u.ad)}">Çıkar</button></span>` : ""}</div>`).join("")}</section>
