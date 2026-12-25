@@ -1755,6 +1755,10 @@
     }
 
     // ---- Sunucu ----
+    // Yönetim sekmesi açık cihazlar istatistikte ve maliyette ayrı sayılır
+    function isOwn() {
+      try { return !!localStorage.getItem("ra_yonetim"); } catch { return false; }
+    }
     async function callApi(params) {
       const qs = new URLSearchParams(params).toString();
       const key = "ra5_" + qs;
@@ -1764,7 +1768,7 @@
       } catch {}
       let json;
       try {
-        const res = await fetch(`${WORKER_URL}/?${qs}`);
+        const res = await fetch(`${WORKER_URL}/?${qs}${isOwn() ? "&ben=1" : ""}`); // maliyet hesabında ayrı sayılır
         json = await res.json().catch(() => ({}));
         if (/days 30, 60 veya 90/.test(json.error || "")) throw new Error(OLD_WORKER);
         if (!res.ok) throw new Error(json.error ? t(json.error) : t("Sunucu hatası ({0})", res.status));
@@ -2665,10 +2669,8 @@
     let cameFrom = { source: "arama", route: "" };
     const setSource = (source, trip) => { cameFrom = { source, route: [trip.origin, trip.dest].sort().join() }; };
     function sendStat(type, data) {
-      let own = false; // yönetim sekmesi açık cihazlar ayrı sayılır
-      try { own = !!localStorage.getItem("ra_yonetim"); } catch {}
       try {
-        navigator.sendBeacon(`${WORKER_URL}/?mode=olay`, JSON.stringify({ type, ...data, own, phone: matchMedia("(pointer: coarse)").matches, lang: LANG }));
+        navigator.sendBeacon(`${WORKER_URL}/?mode=olay`, JSON.stringify({ type, ...data, own: isOwn(), phone: matchMedia("(pointer: coarse)").matches, lang: LANG }));
       } catch {} // sayılamasa da site çalışır
     }
     const sourceOf = (origin, dest) => cameFrom.route === [origin, dest].sort().join() ? cameFrom.source : "arama";
